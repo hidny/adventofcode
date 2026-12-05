@@ -15,7 +15,7 @@ import utils.Sort;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-public class prob5b {
+public class prob5a {
 
 	
 	public static void main(String[] args) {

@@ -20,7 +20,7 @@ public class prob4 {
 		Scanner in;
 		try {
 			//in = new Scanner(new File("in2026/prob2026in4.txt"));
-			in = new Scanner(new File("in2026/prob2026in0.txt"));
+			in = new Scanner(new File("in2026/prob2026in4.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
@@ -59,8 +59,56 @@ public class prob4 {
 			ArrayList ints = new ArrayList<Integer>();
 			for(int i=0; i<lines.size(); i++) {
 				
-				sopl(line);
 				line = lines.get(i);
+
+				sopl("line:");
+				sopl(line);
+				
+				
+				//long divs[] = utilsPE.NumberTheory.getAllDivisors(line.length());
+				
+				for(int labelLength=1; labelLength<=line.length(); labelLength++) {
+					
+					boolean used[] = new boolean[labelLength];
+					char curLabel[] = new char[labelLength];
+					
+					boolean stillGood = true;
+					
+					for(int k=0; k<line.length(); k++) {
+						
+						if( line.charAt(k) != '?') {
+							int index = (int)(k % labelLength);
+							
+							if(used[index] == false) {
+
+								used[index] = true;
+								curLabel[index] = line.charAt(k);
+							} else {
+								
+								if(curLabel[index] == line.charAt(k)) {
+									//still good
+								} else {
+									stillGood = false;
+									break;
+								}
+							}
+							
+						}
+					}
+					
+					if(stillGood) {
+						
+						sopl(labelLength);
+						sopl();
+						cur += labelLength;
+						break;
+					}
+					
+					if(! stillGood && labelLength == line.length()) {
+						sopl("Doh!");
+						exit(1);
+					}
+				}
 				
 			}
 			
