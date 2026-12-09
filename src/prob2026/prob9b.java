@@ -19,8 +19,8 @@ public class prob9b {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			in = new Scanner(new File("in2026/prob2026in0.txt"));
-			//in = new Scanner(new File("in2026/prob2026in9.txt"));
+			//in = new Scanner(new File("in2026/prob2026in0.txt"));
+			in = new Scanner(new File("in2026/prob2026in9.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
@@ -270,6 +270,7 @@ public class prob9b {
 						int tmpDist = getPipeDist(map, i, j, i-1, j);
 						
 						//TODO: check if tmpDist is big enough...
+						//AHA: I don't have to do the check!
 						if(tmpDist != -1) {
 							
 
@@ -301,7 +302,6 @@ public class prob9b {
 					if(left == '.' && map[i][j] == '.') {
 						int tmpDist = getPipeDist(map, i, j, i, j-1);
 						
-						//TODO: check if tmpDist is big enough...
 						if(tmpDist != -1) {
 
 							boolean noProgess = false;
@@ -337,7 +337,6 @@ public class prob9b {
 					if(below =='.' && map[i][j] == '.') {
 						int tmpDist = getPipeDist(map, i, j, i+1, j);
 						
-						//TODO: check if tmpDist is big enough...
 						if(tmpDist != -1) {
 							
 
@@ -375,7 +374,7 @@ public class prob9b {
 
 							boolean noProgess = false;
 							
-							//Block RIGHT = true TODO
+							//Block RIGHT = true
 							
 
 							if(blockLeft(left)/* && blockRight(right)*/) {
@@ -477,51 +476,51 @@ public class prob9b {
 	public static int DOWN = 2;
 	public static int LEFT = 3;
 
-	private static int[] getEndsOfPipe(char map[][], int i, int j, int prevDir) {
-		sopl("End of pipe algo");
-		return getEndsOfPipe(map, i, j, prevDir, 0);
-	}
 	
-	private static int[] getEndsOfPipe(char map[][], int i, int j, int prevDir, int lengthPipe) {
+	private static int[] getEndsOfPipe(char map[][], int i, int j, int prevDir) {
 		
 		// TODO: what if the pipe is long enough to create the loop?
 		// TODO: add check for that in 3rd entry...
 		
-		if(map[i][j] == '.') {
-			return new int[] {i, j, lengthPipe};
-		}
-		
 		
 		int ret[] = null;
 		
-		if(traceDown(map[i][j]) && prevDir != UP) {
-			ret = getEndsOfPipe(map, i + 1, j, DOWN, lengthPipe + 1);
-			
-		}
+		int lengthPipe = 0;
 		
+		do {
+			
+			lengthPipe++;
+			
+			if(traceDown(map[i][j]) && prevDir != UP) {
+				
+				i = i+1;
+				prevDir = DOWN;
+			}
+			
+	
+			if(traceUp(map[i][j]) && prevDir != DOWN) {
 
-		if(traceUp(map[i][j]) && prevDir != DOWN) {
-			ret = getEndsOfPipe(map, i - 1, j, UP, lengthPipe + 1);
+				i = i-1;
+				prevDir = UP;
+			}
 			
-		}
-		
-
-		if(traceRight(map[i][j]) && prevDir != LEFT) {
-			ret = getEndsOfPipe(map, i, j + 1, RIGHT, lengthPipe + 1);
+	
+			if(traceRight(map[i][j]) && prevDir != LEFT) {
+				
+				j = j+1;
+				prevDir = RIGHT;
+			}
 			
-		}
-		
-
-		if(traceLeft(map[i][j]) && prevDir != RIGHT) {
-			ret = getEndsOfPipe(map, i, j - 1, LEFT, lengthPipe + 1);
+	
+			if(traceLeft(map[i][j]) && prevDir != RIGHT) {
+				j = j-1;
+				prevDir = LEFT;
+				
+			}
 			
-		}
-		if(ret == null) {
-			sopl("Doh");
-			exit(1);
-		}
+		} while(map[i][j] != '.');
 		
-		return ret;
+		return new int[] {i, j, lengthPipe};
 	}
 	
 	public static void makeClosedLoop(char map[][]) {
