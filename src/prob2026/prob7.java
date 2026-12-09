@@ -294,7 +294,7 @@ public class prob7 {
 			sopl("numMissing: " + numMissing);
 			
 
-			tryWithRelativeX2(lines/*, locations*/);
+			tryWithRelativeX2(lines, locations);
 			in.close();
 			
 		} catch(Exception e) {
@@ -394,21 +394,6 @@ public class prob7 {
 						sopl("OMG!");
 						exit(1);
 					}
-					if(lhs.equals("GVDBTG") && cur > 0) {
-						sopl("Debug");
-						if(line.equals("GVDBTG is between RP and FHBCB")) {
-							sopl("debug2");
-							
-							if(locations.containsKey(X)) {
-								sopl("X");
-								sopl(locations.get("RP"));
-							}
-							if(locations.containsKey(Y)) {
-								sopl("Y");
-								sopl(locations.get("FHBCB"));
-							}
-						}
-					}
 					
 					
 					if(locations.containsKey(lhs) == false
@@ -491,7 +476,7 @@ public class prob7 {
 	
 	
 
-	public static void tryWithRelativeX2(ArrayList<String> lines/*, Hashtable <String, String> locations*/) {
+	public static void tryWithRelativeX2(ArrayList<String> lines, Hashtable <String, String> locations) {
 		
 		int cur = 0;
 		boolean progress = true;
@@ -592,56 +577,35 @@ public class prob7 {
 							exit(1);
 						}
 					}
-				}/* else if(line.contains("is between")) {
+				} else if(line.contains("is between")) {
 					
 					String X = tokens[3];
 					String Y = tokens[5];
 
 					
-					if(X.equals(Y)) {
-						sopl("OMG!");
-						exit(1);
-					}
-					if(lhs.equals("GVDBTG") && cur > 0) {
-						sopl("Debug");
-						if(line.equals("GVDBTG is between RP and FHBCB")) {
-							sopl("debug2");
-							
-							if(locations.containsKey(X)) {
-								sopl("X");
-								sopl(locations.get("RP"));
-							}
-							if(locations.containsKey(Y)) {
-								sopl("Y");
-								sopl(locations.get("FHBCB"));
-							}
-						}
-					}
-					
-					
-					if(locations.containsKey(lhs) == false
-							&& locations.containsKey(X)
-							&& locations.containsKey(Y)) {
+					if( (locations.containsKey(lhs) == false && locationsRelativeX.containsKey(lhs) == false)
+							&& (locations.containsKey(X) || locationsRelativeX.containsKey(X))
+							&& (locations.containsKey(Y) || locationsRelativeX.containsKey(Y))) {
 						
 						//String coord1[] = locations.get(lhs).split(",");
 						String coord2[] = locations.get(X).split(",");
 						String coord3[] = locations.get(Y).split(",");
 						
-						int x1 = pint(coord2[0]);
+						/*int x1 = pint(coord2[0]);
 						int y1 = pint(coord2[1]);
 
 						int x2 = pint(coord3[0]);
 						int y2 = pint(coord3[1]);
 						
-						locations.put(lhs, ((x1 + x2)/2) + "," + ((y1 + y2)/2));
+						locations.put(lhs, ((x1 + x2)/2) + "," + ((y1 + y2)/2));*/
 						progress = true;
 						sopl("test4");
 						
-					} else if(locations.containsKey(lhs)
-							&& locations.containsKey(X) == false
-							&& locations.containsKey(Y)) {
+					} else if((locations.containsKey(lhs) || locationsRelativeX.containsKey(lhs))
+							&& (locations.containsKey(X) == false && locationsRelativeX.containsKey(X) == false)
+							&& (locations.containsKey(Y) || locationsRelativeX.containsKey(Y))) {
 
-						String coord1[] = locations.get(lhs).split(",");
+						/*String coord1[] = locations.get(lhs).split(",");
 						//String coord2[] = locations.get(X).split(",");
 						String coord3[] = locations.get(Y).split(",");
 						
@@ -653,16 +617,16 @@ public class prob7 {
 						int y2 = pint(coord3[1]);
 						
 
-						locations.put(X, (x1 - (x2-x1)) + "," + (y1 - (y2-y1)));
+						locations.put(X, (x1 - (x2-x1)) + "," + (y1 - (y2-y1)));*/
 						progress = true;
 						sopl("test5");
 						
-					} else if(locations.containsKey(lhs)
-							&& locations.containsKey(X)
-							&& locations.containsKey(Y) == false) {
+					} else if((locations.containsKey(lhs) || locationsRelativeX.containsKey(lhs))
+							&& (locations.containsKey(X) || locationsRelativeX.containsKey(X))
+							&& (locations.containsKey(Y) == false && locationsRelativeX.containsKey(Y) == false)) {
 						
 
-						String coord1[] = locations.get(lhs).split(",");
+						/*String coord1[] = locations.get(lhs).split(",");
 						String coord2[] = locations.get(X).split(",");
 						//String coord3[] = locations.get(Y).split(",");
 						
@@ -674,11 +638,11 @@ public class prob7 {
 						int y2 = pint(coord2[1]);
 
 
-						locations.put(Y, (x1 - (x2-x1)) + "," + (y1 - (y2-y1)));
+						locations.put(Y, (x1 - (x2-x1)) + "," + (y1 - (y2-y1)));*/
 						progress = true;
 						sopl("test6");
 					}
-				}*/
+				}
 			}
 			
 			if(! progress) {
