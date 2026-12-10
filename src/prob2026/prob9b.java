@@ -432,11 +432,6 @@ public class prob9b {
 			right = map[i][j+1];
 		}
 		
-		if(i == 2 && j== 0 && i2 == 2 && j2 == 1) {
-			if(map[1][0] == '|' && map[1][1] == '|') {
-				sopl("Debug!!!");
-			}
-		}
 		if(traceDown(above)) {
 			int ret[] = getEndsOfPipe(map, i - 1, j, UP);
 			if(ret[0] == i2 && ret[1] == j2) {
