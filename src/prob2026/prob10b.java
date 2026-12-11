@@ -1,6 +1,6 @@
 package prob2026;
 import java.io.File;
-
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Hashtable;
@@ -19,8 +19,9 @@ public class prob10b {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			in = new Scanner(new File("in2026/prob2026in0.txt"));
-			//in = new Scanner(new File("in2026/prob2026in10.txt"));
+			File f = new File("in2026/prob2026in10.txt");
+			//in = new Scanner(new File("in2026/prob2026in0.txt"));
+			in = new Scanner(f);
 			int numTimes = 0;
 			 
 			int count = 0;
@@ -65,6 +66,8 @@ public class prob10b {
 
 
 			sopl("Answer: " + cur);
+			sopl("File name: " + f.getName());
+			
 			in.close();
 			
 		} catch(Exception e) {
@@ -130,7 +133,38 @@ public class prob10b {
 		}
 		
 	}
+	
+	/*public static BigInteger lazyMult = new BigInteger("1000");
+	
+	public static BigInteger encode(String arrayOfNumbers) {
+		BigInteger ret = new BigInteger("0");
+		
+		String tokens[] = arrayOfNumbers.split(",");
+		
+		for(int i=0; i<tokens.length; i++) {
+			ret = ret.multiply(lazyMult).add(new BigInteger(tokens[tokens.length - 1 - i]));
+		}
+		
+		return ret;
+		
+	}
+	public static String decode(BigInteger num) {
+
+		String ret = "";
+		
+		while(num.compareTo(BigInteger.ZERO) > 0) {
+			ret = ret + "," + num.divideAndRemainder(lazyMult)[1].toString();
 			
+			num = num.divide(lazyMult);
+		}
+		
+		
+		ret = ret.substring(1);
+		
+		return ret;
+		
+	}*/
+	
 	public static long getDistanceBroadcast(ArrayList <String>lines, String locations, int target) {
 		
 		if(locations.endsWith(",")) {
@@ -140,8 +174,17 @@ public class prob10b {
 		LinkedList<String> queue = new LinkedList<String>();
 		HashSet<String> found = new HashSet<String>();
 		
+		/*if(decode(encode(locations)).equals(locations) == false) {
+			sopl("hello");
+			sopl(decode(encode(locations)) + " vs " + locations);
+			exit(1);
+		} else {
+			sopl(".");
+		}*/
+		
 		queue.add(locations +"," + 0);
 		found.add(locations);
+		//sopl(".2");
 		
 		//Hashtable<String, String> curDirDebug = new Hashtable<String, String>();
 		//curDirDebug.put(locations +"," + 0, "");
@@ -156,7 +199,12 @@ public class prob10b {
 			
 			//String curDirDebugString = curDirDebug.get(cur);
 			
+			boolean getNeighbours = true;
 			boolean shelterSoFar = true;
+			
+			long minXDistNeeded = -1;
+			long minYDistNeeded = -1;
+			
 			for(int k=0; k+1<origTokens.length; k+=2) {
 				
 				int curI = pint(origTokens[k]);
@@ -164,19 +212,39 @@ public class prob10b {
 				
 				if(lines.get(curI).charAt(curJ) != 'S') {
 					shelterSoFar = false;
-					break;
 				}
 				
 				if(dist + getDistance(lines, curI, curJ) > target) {
-					return -1;
+					getNeighbours = false;
 				}
+				
+				long tmpX = getDistanceDim(lines, curI, curJ, false);
+				long tmpY = getDistanceDim(lines, curI, curJ, true);
+				
+				if(tmpX > minXDistNeeded) {
+					minXDistNeeded = tmpX;
+				}
+				if(tmpY > minYDistNeeded) {
+					minYDistNeeded = tmpY;
+				}
+				//TODO: getDist X min
+				//TODO: getDist y min
 			}
+			//TODO: consider x and y dists here!
+			
 			if(shelterSoFar) {
 				//sopl("curDirDebugString at end: " + curDirDebugString);
 				return dist;
 			}
 			//sopl("cur: " + cur);
 			
+			if(getNeighbours == false) {
+				continue;
+			}
+			
+			if(dist + minXDistNeeded + minYDistNeeded > target) {
+				continue;
+			}
 			
 			for(int i2=-1; i2<=1; i2++) {
 				for(int j2=-1; j2<=1; j2++) {
@@ -190,11 +258,18 @@ public class prob10b {
 							int tmpI = pint(origTokens[k]) + i2;
 							int tmpJ = pint(origTokens[k+1]) + j2;
 							
+							if(lines.get(pint(origTokens[k])).charAt(pint(origTokens[k+1])) == '#') {
+								sopl("DOH " + origTokens[k] + "," + origTokens[k+1]);
+								exit(1);
+							}
+							
+							//sopl(tmpI + "," + tmpJ + "  " + lines.get(tmpI).length());
 							
 							if(lines.get(tmpI).charAt(tmpJ) != '#') {
 								newLocations += tmpI + "," + tmpJ + ",";
 							} else {
 								newLocations += pint(origTokens[k]) + "," +  pint(origTokens[k+1]) + ",";
+								
 							}
 							
 							
@@ -206,6 +281,20 @@ public class prob10b {
 						}
 
 						if(found.contains(newLocations) == false) {
+							
+							String testTokens[] = newLocations.split(",");
+							for(int k=0; k+1<testTokens.length; k+=2) {
+								
+								int tmpI = pint(testTokens[k]) + i2;
+								int tmpJ = pint(testTokens[k+1]) + j2;
+								
+								if(lines.get(pint(testTokens[k])).charAt(pint(testTokens[k+1])) == '#') {
+									sopl("DOH2");
+									exit(1);
+								}
+							}
+							
+							
 							
 							found.add(newLocations);
 							queue.add(newLocations + "," + (dist + 1));
@@ -287,6 +376,59 @@ public class prob10b {
 		
 	}
 
+	public static long getDistanceDim(ArrayList <String>lines, int startI, int startJ, boolean xDim) {
+		
+		if(lines.get(startI).charAt(startJ) == 'S') {
+			return 0;
+		}
+		
+		LinkedList<String> queue = new LinkedList<String>();
+		HashSet<String> found = new HashSet<String>();
+		
+		queue.add(startI + "," + startJ +"," + 0);
+		found.add(startI + "," + startJ);
+		
+		int curBest = -1;
+		
+		while(queue.isEmpty() == false) {
+			
+			String cur = queue.remove();
+			String token[] = cur.split(",");
+			int i = pint(token[0]);
+			int j = pint(token[1]);
+			int dist = pint(token[2]);
+			
+			if(lines.get(i).charAt(j) == 'S') {
+				curBest = dist;
+				continue;
+			}
+			
+			for(int i2=i-1; i2<=i+1; i2++) {
+				for(int j2=j-1; j2<=j+1; j2++) {
+					
+					if(i2 == i ^ j2 == j && found.contains(i2 +"," + j2) == false) {
+						
+						found.add(i2 +"," + j2);
+						
+						if(lines.get(i2).charAt(j2) != '#') {
+							
+							if(i2 != i ^ xDim) {
+								queue.add(i2 + "," + j2 +"," + (dist + 1));
+							} else {
+								queue.add(i2 + "," + j2 +"," + (dist));
+							}
+						}
+						
+						
+					}
+				}
+			}
+			
+		}
+		
+		return curBest;
+		
+	}
 	
 	public static void sop(Object a) {
 		System.out.print(a.toString());
