@@ -2,6 +2,7 @@ package prob2026;
 import java.io.File;
 import java.math.BigInteger;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.LinkedList;
@@ -329,8 +330,15 @@ public class prob10b {
 	}
 	//RRRR DLLL LDDD DRRU URRD D
 
+	public static HashMap<String, String> prevAnswers = new HashMap<String, String>();
 	
 	public static long getDistance(ArrayList <String>lines, int startI, int startJ) {
+		
+		String hashKey = startI + "," + startJ;
+		
+		if(prevAnswers.containsKey(hashKey)) {
+			return pint(prevAnswers.get(hashKey));
+		}
 		
 		if(lines.get(startI).charAt(startJ) == 'S') {
 			return 0;
@@ -364,6 +372,8 @@ public class prob10b {
 						}
 						
 						if(lines.get(i2).charAt(j2) == 'S') {
+							
+							prevAnswers.put(hashKey, "" + (dist + 1));
 							return dist + 1;
 						}
 					}
@@ -377,6 +387,17 @@ public class prob10b {
 	}
 
 	public static long getDistanceDim(ArrayList <String>lines, int startI, int startJ, boolean xDim) {
+		
+		String hashKey = startI + "," + startJ;
+		if(xDim) {
+			hashKey += ",dim1";
+		} else {
+			hashKey += ",dim2";
+		}
+		
+		if(prevAnswers.containsKey(hashKey)) {
+			return pint(prevAnswers.get(hashKey));
+		}
 		
 		if(lines.get(startI).charAt(startJ) == 'S') {
 			return 0;
@@ -425,7 +446,8 @@ public class prob10b {
 			}
 			
 		}
-		
+
+		prevAnswers.put(hashKey, "" + (curBest));
 		return curBest;
 		
 	}
