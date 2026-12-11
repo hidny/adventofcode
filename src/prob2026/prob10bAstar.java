@@ -122,31 +122,20 @@ public class prob10bAstar {
 		return ret;
 	}
 
+	
+	
 	public static long getDistanceBroadcast(ArrayList <String>lines, String locations) {
-		
-		sopl("?????");
-		for(int i=1; true; i++) {
-			sopl("getDistanceBroadcast with target: " + i);
-			long temp = getDistanceBroadcast(lines, locations, i);
-			if(temp >= 0) {
-				
-				sopl("Answer for subprob: " + temp);
-				return temp;
-			}
-		}
-		
-	}
-	
-	
-	public static long getDistanceBroadcast(ArrayList <String>lines, String locations, int target) {
 		
 		prob10bAstarNode start = new prob10bAstarNode();
 		start.location = locations;
 		prob10bAstarNode.lines = lines;
 		
 		ArrayList <AstarNode> result = AstarAlgo.astar(start, null);
+
+		long answer = result.size() - 1;
 		
-		return result.size() - 1;
+		sopl("Answer for subprob: " + answer);
+		return answer;
 		
 	}
 	//RRRR DLLL LDDD DRRU URRD D
