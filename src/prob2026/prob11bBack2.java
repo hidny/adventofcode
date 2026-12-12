@@ -62,9 +62,6 @@ public class prob11bBack2 {
 				sopl();
 				sopl(lines.get(i));
 				
-				if(lines.get(i).equals("acc = acc + -2 if acc > 502")) {
-					sopl("Debug");
-				}
 				String tokens[] = lines.get(i).split(" ");
 				
 				boolean go = false;
@@ -153,29 +150,23 @@ public class prob11bBack2 {
 				
 				sopl("Done: Get new answers");
 				
+
+				sopl("Sort: (Should I bother making it faster by using quick sort? Answer: Yes! Use quick sort!)");
+				sopl("OMG! It went from 30 minutes to 10 seconds!");
 				
-				sopl("Sort: (Should I bother making it faster by using quick sort?)");
-				//Sort:
-				for(int i2=0; i2<newAnswers.size(); i2++) {
-					
-					String token1[] = newAnswers.get(i2).split(",");
-					long min1 = plong(token1[0]);
-							
-					for(int j2=i2+1; j2<newAnswers.size(); j2++) {
-						String token2[] = newAnswers.get(j2).split(",");
-						long min2 = plong(token2[0]);
-						
-						if(min1 > min2) {
-							String tmp = newAnswers.get(i2);
-							newAnswers.set(i2, newAnswers.get(j2));
-							newAnswers.set(j2, tmp);
-							//sopl("swap");
-							
-							min1 = min2;
-						}
-						
-					}
+				Comparable comparableList[] = new Comparable[newAnswers.size()];
+				
+				for(int j=0; j<newAnswers.size(); j++) {
+					comparableList[j] = new prob2026Comparator(newAnswers.get(j));
 				}
+				
+				comparableList = (Comparable[]) Sort.quickSort(comparableList);
+				
+				newAnswers = new ArrayList<String>();
+				for(int j=0; j<comparableList.length; j++) {
+					newAnswers.add(((prob2026Comparator)comparableList[j]).getRange());
+				}
+				
 				sopl("Done sorting");
 
 				
@@ -244,6 +235,8 @@ public class prob11bBack2 {
 				answer += curMax - curMin + 1;
 			}
 
+			sopl();
+			sopl();
 			sopl("Answer for part 2: " + answer);
 			
 			in.close();
