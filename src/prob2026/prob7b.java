@@ -60,7 +60,74 @@ public class prob7b {
 			
 			Hashtable <String, String> locations = new Hashtable <String, String>();
 			
-			while(locations.containsKey("SHOVEL") == false) {
+			ArrayList<prob7LinedUpEntries> linedUp = new ArrayList<prob7LinedUpEntries>();
+			
+			for(int i=0; i<lines.size(); i++) {
+				line = lines.get(i);
+				String tokens[] = line.split(" ");
+				
+				if(line.contains("is between")) {
+					
+					linedUp.add(new prob7LinedUpEntries(line));
+					
+				}
+			}
+			
+			sopl("Num lined up:  " + linedUp.size());
+			
+			boolean progress2 = true;
+			while(progress2) {
+				
+				progress2 = false;
+				sopl("Progress2");
+				
+				for(int i=0; i<linedUp.size(); i++) {
+					
+					prob7LinedUpEntries tempI = linedUp.get(i);
+					
+					
+					for(int j=i+1; j<linedUp.size(); j++) {
+	
+						
+						prob7LinedUpEntries tempJ = linedUp.get(j);
+						
+						if(prob7LinedUpEntries.checkIfBothListsAlligned(tempI, tempJ)) {
+							
+							sopl("Merge:");
+							tempI.printLine();
+							tempJ.printLine();
+							
+							linedUp.set(i, prob7LinedUpEntries.mergeLists(tempI, tempJ));
+							linedUp.remove(j);
+							
+							tempI = linedUp.get(i);
+							sopl(" = ");
+							tempI.printLine();
+							sopl();
+							sopl();
+							
+							j = i;
+							progress2 = true;
+						}
+						
+					}
+				}
+			}
+
+			sopl("Num lined up2:  " + linedUp.size());
+			sopl();
+			
+			sopl("4 in a row:");
+			for(int i=0; i<linedUp.size(); i++) {
+				if(linedUp.get(i).linedUp.size() > 3) {
+					linedUp.get(i).printLine();
+				}
+			}
+			sopl("End 4 in a row");
+			sopl();
+		
+			
+			while(locations.containsKey("X") == false) {
 				
 				boolean progress = false;
 				
@@ -80,7 +147,6 @@ public class prob7b {
 						if(locations.containsKey(lhs) == false) {
 							locations.put(lhs, tokens[3]);
 							progress = true;
-							sopl("test1 " + lhs);
 							
 						}
 						
@@ -104,7 +170,6 @@ public class prob7b {
 								
 								locations.put(lhs, (x + dx) + "," + (y + dy));
 								progress = true;
-								sopl("test12");
 								
 							} else if(locations.containsKey(rhs) == false) {
 								
@@ -115,7 +180,6 @@ public class prob7b {
 								
 								locations.put(rhs, (x - dx) + "," + (y - dy));
 								progress = true;
-								sopl("test3");
 								
 							} else {
 								sopl("Should not happen");
@@ -143,7 +207,6 @@ public class prob7b {
 							
 							locations.put(lhs, ((x1 + x2)/2) + "," + ((y1 + y2)/2));
 							progress = true;
-							sopl("test4");
 							
 						} else if(locations.containsKey(lhs)
 								&& locations.containsKey(X) == false
@@ -163,7 +226,6 @@ public class prob7b {
 	
 							locations.put(X, (x1 - (x2-x1)) + "," + (y1 - (y2-y1)));
 							progress = true;
-							sopl("test5");
 							
 						} else if(locations.containsKey(lhs)
 								&& locations.containsKey(X)
@@ -184,11 +246,48 @@ public class prob7b {
 	
 							locations.put(Y, (x1 - (x2-x1)) + "," + (y1 - (y2-y1)));
 							progress = true;
-							sopl("test6");
 						}
 					}
 				}
 				
+				
+				
+				for(int i=0; i<linedUp.size(); i++) {
+					
+					prob7LinedUpEntries tempI = linedUp.get(i);
+					//if(tempI.linedUp.size() > 3) {
+					//	sopl("...");
+					//}
+					if(tempI.areTwoEntriesInLineKnown(locations) && ! tempI.areAllEntriesInLineKnown(locations)) {
+						sopl("found 2 entries in line");
+						tempI.printLine();
+					}
+					if(tempI.linedUp.size() > 3 && tempI.areTwoEntriesInLineKnown(locations)) {
+						
+						sopl("??????????");
+						exit(1);
+						
+						if( ! tempI.areAllEntriesInLineKnown(locations)) {
+
+							progress = true;
+
+							tempI.solveEntriesInLine(locations, lines);
+
+							sopl();
+							sopl("'solve' ");
+							tempI.printLine();
+							
+						} else {
+							sopl();
+							sopl("Just remove line...");
+							tempI.printLine();
+						}
+						
+						linedUp.remove(i);
+						i--;
+						
+					}
+				}
 				
 				//TODO:
 				// Put lined up progess logic here.
@@ -201,11 +300,14 @@ public class prob7b {
 					cur++;
 					
 					if(cur > 2) {
-						exit(1);
+						break;
 					}
 				}
-				
-				sopl("Full loop... " + locations.size());
+
+				sopl();
+				sopl();
+				sopl();
+				sopl("Done full loop... " + locations.size());
 			}
 			
 			

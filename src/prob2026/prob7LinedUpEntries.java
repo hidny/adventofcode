@@ -18,6 +18,16 @@ public class prob7LinedUpEntries {
 		//Do nothing...
 	}
 
+	public void printLine() {
+		for(int i=0; i<linedUp.size(); i++) {
+			sop(linedUp.get(i) + ", ");
+		}
+		sopl();
+		if(linedUp.size() > 4) {
+			sopl("Found " + linedUp.size() + " ! ");
+		}
+	}
+	
 	public prob7LinedUpEntries(String line) {
 		
 		if(line.contains("is between") == false) {
@@ -102,15 +112,27 @@ public class prob7LinedUpEntries {
 	public boolean areTwoEntriesInLineKnown(Hashtable <String, String> locations) {
 		
 		int numEntriesKnown = 0;
-		
+
 		for(int i=0; i<this.linedUp.size(); i++) {
-			if(locations.get(this.linedUp.get(i)) != null) {
+			if(locations.containsKey(this.linedUp.get(i))) {
 				numEntriesKnown++;
 			}
 		}
 		
 		
 		return numEntriesKnown >= 2;
+	}
+	
+	public boolean areAllEntriesInLineKnown(Hashtable <String, String> locations) {
+		
+		for(int i=0; i<this.linedUp.size(); i++) {
+			if( ! locations.containsKey(this.linedUp.get(i))) {
+				return false;
+			}
+		}
+		
+		
+		return true;
 	}
 	
 	//TODO: have algo solve the rest of the entries...
