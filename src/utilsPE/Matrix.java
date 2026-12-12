@@ -32,12 +32,14 @@ public class Matrix {
 				return copy;
 			}
 			
-			private static Fraction[][] getRowEchelonForm(Fraction matrix[][]) {
+			public static Fraction[][] getRowEchelonForm(Fraction matrix[][]) {
 				Fraction result[][] = hardCopyMatrix(matrix);
 				
 				boolean foundPivot = false;
 				
 				for(int i=0; i<result.length && i<result[0].length; i++) {
+					
+					System.out.println("Debug getRowEchelonForm: " + i);
 					
 					//Make sure the pivot? is non zero...
 					if(result[i][i].compareTo(Fraction.ZERO) == 0) {
@@ -73,10 +75,13 @@ public class Matrix {
 				return result;
 			}
 			
-			private static Fraction[][] getReducedRowEchelonForm(Fraction matrix[][]) {
+			public static Fraction[][] getReducedRowEchelonForm(Fraction matrix[][]) {
 				Fraction result[][] = hardCopyMatrix(matrix);
 				
 				for(int i=0; i<result.length && i<result[0].length; i++) {
+
+					System.out.println("Debug getReducedRowEchelonForm: " + i);
+					
 					if(result[i][i].compareTo(Fraction.ONE) == 0) {
 						for(int j=i-1; j>=0; j--) {
 							result[j] = addRows(result[j], multiplyRow(result[i], Fraction.mult(new Fraction(-1, 1), result[j][i])));

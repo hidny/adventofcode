@@ -127,6 +127,59 @@ public class prob7b {
 			sopl();
 		
 			
+
+			HashSet<String> items = new HashSet<String>();;
+			HashSet<String> isRelative = new HashSet<String>();
+			
+			for(int i=0; i<lines.size(); i++) {
+				line = lines.get(i);
+				String tokens[] = line.split(" ");
+				
+				if(line.contains(" from ")) {
+
+					String lhs = tokens[0];
+					String rhs = tokens[tokens.length -1];
+					isRelative.add(lhs + "," + rhs);
+					isRelative.add(rhs + "," + lhs);
+					
+					items.add(rhs);
+					items.add(lhs);
+					
+				}
+			}
+			
+			Object itemList[] = items.toArray();
+			
+			int numRelative = 0;
+			progress2 = true;
+			while(progress2) {
+				
+				progress2 = false;
+				sopl("Progress2");
+				
+				for(int i=0; i<itemList.length; i++) {
+					for(int j=i+1; j<itemList.length; j++) {
+						
+						for(int k=0; k<itemList.length; k++) {
+							
+							if(isRelative.contains(itemList[i] + "," + itemList[k])
+									&& isRelative.contains(itemList[j] + "," + itemList[k])
+									&& ! isRelative.contains(itemList[i] + "," + itemList[j]) ) {
+								
+								progress2 = true;
+								
+								isRelative.add(itemList[i] + "," + itemList[j]);
+								isRelative.add(itemList[j] + "," + itemList[i]);
+								numRelative++;
+							}
+						}
+					}
+				}
+				
+			}
+			
+			sopl("Num extra relatives found: " + numRelative);
+			
 			while(locations.containsKey("X") == false) {
 				
 				boolean progress = false;
@@ -186,6 +239,7 @@ public class prob7b {
 								exit(1);
 							}
 						}
+						
 					} else if(line.contains("is between")) {
 						
 						String X = tokens[3];
@@ -262,10 +316,12 @@ public class prob7b {
 						sopl("found 2 entries in line");
 						tempI.printLine();
 					}
-					if(tempI.linedUp.size() > 3 && tempI.areTwoEntriesInLineKnown(locations)) {
+					if(tempI.areTwoEntriesInLineKnown(locations)) {
 						
-						sopl("??????????");
-						exit(1);
+						if(tempI.linedUp.size() > 3) {
+							sopl("??????????");
+							exit(1);
+						}
 						
 						if( ! tempI.areAllEntriesInLineKnown(locations)) {
 
@@ -286,6 +342,14 @@ public class prob7b {
 						linedUp.remove(i);
 						i--;
 						
+					}
+					
+					if( tempI.isOneEntryInLineKnownAndRelativeKnown(locations, isRelative)) {
+						
+						sopl("Jackpot!");
+						tempI.printLine();
+						
+						exit(1);
 					}
 				}
 				

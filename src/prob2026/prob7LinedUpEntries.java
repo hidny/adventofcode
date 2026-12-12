@@ -1,6 +1,7 @@
 package prob2026;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.Hashtable;
 
 import number.IsNumber;
@@ -121,6 +122,36 @@ public class prob7LinedUpEntries {
 		
 		
 		return numEntriesKnown >= 2;
+	}
+	
+	//Need to know 2 entries to be able to solve the rest.
+	public boolean isOneEntryInLineKnownAndRelativeKnown(Hashtable <String, String> locations, HashSet<String> isRelative) {
+		
+		int numEntriesKnown = 0;
+
+		for(int i=0; i<this.linedUp.size(); i++) {
+			if(locations.containsKey(this.linedUp.get(i))) {
+				numEntriesKnown++;
+			}
+		}
+		
+		
+		if( numEntriesKnown == 0) {
+			return false;
+		}
+		
+		sopl("Got this far!");
+		
+		for(int i=0; i<linedUp.size(); i++) {
+			for(int j=i+1; j<linedUp.size(); j++) {
+				if(isRelative.contains(linedUp.get(i) + "," + linedUp.get(j))) {
+					return true;
+				}
+			}
+		}
+		
+		return false;
+		
 	}
 	
 	public boolean areAllEntriesInLineKnown(Hashtable <String, String> locations) {
