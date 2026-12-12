@@ -2,6 +2,7 @@ package prob2026;
 import java.io.File;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.LinkedList;
@@ -19,8 +20,8 @@ public class prob11 {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			//in = new Scanner(new File("in2026/prob2026in0.txt"));
-			in = new Scanner(new File("in2026/prob2026in11.txt"));
+			//in = new Scanner(new File("in2026/prob2026in11.txt"));
+			in = new Scanner(new File("in2026/prob2026in0.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
@@ -64,11 +65,85 @@ public class prob11 {
 				sopl("line:");
 				sopl(line);
 				
+				
 			}
 			
+			HashMap<String, String> vars = new HashMap<String, String>();
 			
+			long acc = 31011504552022L;
+			
+			sopl();
+			sopl();
+			sopl();
+			sopl();
+			sopl();
+			for(int pc=0; pc<lines.size(); pc++) {
+				
+				sopl(lines.get(pc));
+				String tokens[] = lines.get(pc).split(" ");
+				
+				boolean go = false;
+				
+				if(tokens.length == 9) {
+					
+					boolean gt = true;
+					
+					if(tokens[7].equals("<")) {
+						gt = false;
+					}
+					
+					if(tokens[6].equals("acc")) {
+						
+						if(gt && acc > plong(tokens[8])) {
+							go = true;
+						} else if(!gt && acc < plong(tokens[8])) {
+							go = true;
+						}
+					} else {
+						
+						if(gt && plong(tokens[6]) > acc) {
+							go = true;
+						} else if(!gt && plong(tokens[6]) < acc) {
+							go = true;
+						}
+					}
+					
+				}
+				
+				if(go || tokens.length == 5) {
+					
+					long sum = 0;
+					
+					if(tokens[2].equals("acc")) {
+						sum = acc;
+					} else {
+						sum = plong(tokens[2]);
+					}
+					
+					long multFactor = 1;
+					
+					if(tokens[3].equals("-")) {
+						multFactor = -1;
+					}
+					
 
-			sopl("Answer: " + cur);
+					if(tokens[4].equals("acc")) {
+						sum += multFactor * acc;
+					} else {
+						sum += multFactor*plong(tokens[4]);
+					}
+					
+					acc = sum;
+				} else {
+					sopl("skip");
+				}
+				
+				sopl(acc);
+				sopl();
+				
+			}
+
+			sopl("Answer: " + acc);
 			in.close();
 			
 		} catch(Exception e) {
