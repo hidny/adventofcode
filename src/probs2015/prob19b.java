@@ -10,6 +10,7 @@ import java.util.Set;
 
 import utils.Mapping;
 import utilsPE.Fraction;
+import utilsPE.Matrix;
 
 public class prob19b {
 
@@ -17,13 +18,16 @@ public class prob19b {
 		Scanner in;
 		try {
 			in = new Scanner(new File("in2015/prob2015in19.txt"));
-			
+			//in = new Scanner(new File("in2015/prob2015in0.txt"));
 			String medicine = "";
 			
 			int numRules = 0;
-			Mapping vars = new Mapping();
+			HashMap<String, Integer> varToInt = new HashMap<String, Integer>();
+			HashMap<Integer, String> IntToVar = new HashMap<Integer, String>();
 			
 			ArrayList <String>rules = new ArrayList<String>();
+			
+			int currentIndexAdd = 0;
 			
 			//Step 1 cound and get all the labels:
 			while(in.hasNextLine()) {
@@ -35,8 +39,11 @@ public class prob19b {
 				if(token.length == 3) {
 					rules.add(line);
 					
-					if(vars.get(token[0]) == -1) {
-						vars.set(token[0], 0);
+					if(varToInt.containsKey(token[0]) == false) {
+						System.out.println("Set " + token[0] + " to 0");
+						varToInt.put(token[0], currentIndexAdd);
+						IntToVar.put(currentIndexAdd, token[0]);
+						currentIndexAdd++;
 					}
 					String element;
 					int lastIndex = 0;
@@ -45,8 +52,11 @@ public class prob19b {
 							element = token[2].substring(lastIndex, i);
 							lastIndex = i;
 							
-							if(vars.get(element) == -1) {
-								vars.set(element, 0);
+							if(varToInt.containsKey(element) == false) {
+								System.out.println("Set " + element + " to 0 (2)");
+								varToInt.put(element, currentIndexAdd);
+								IntToVar.put(currentIndexAdd, element);
+								currentIndexAdd++;
 							}
 							
 						}
@@ -54,8 +64,13 @@ public class prob19b {
 					//Handle last var:
 					element = token[2].substring(lastIndex, token[2].length());
 					lastIndex = token[2].length();
-					if(vars.get(element) == -1) {
-						vars.set(element, 0);
+					
+					if(varToInt.containsKey(element) == false) {
+						
+						System.out.println("Set " + element + " to 0 (3)");
+						varToInt.put(element, currentIndexAdd);
+						IntToVar.put(currentIndexAdd, element);
+						currentIndexAdd++;
 					}
 					
 					numRules++;
@@ -68,11 +83,14 @@ public class prob19b {
 			//Step 2: figure out the values of the labels
 			//labels have values because the creator of this puzzle was nice
 			
-			for(int i=0; i<vars.size(); i++) {
-				System.out.println(vars.getLabel(i));
-			}
+			System.out.println("hello?");
 			
-			Fraction matrix[][] = new Fraction[numRules][vars.size() + 1];
+			for(int i=0; i<IntToVar.size(); i++) {
+				System.out.println("i = " + i + ": " + IntToVar.get(i));
+			}
+			System.out.println();
+			
+			Fraction matrix[][] = new Fraction[numRules][IntToVar.size() + 1];
 			
 			for(int i=0; i<matrix.length; i++) {
 				for(int j=0; j<matrix[0].length; j++) {
@@ -81,12 +99,13 @@ public class prob19b {
 			}
 			
 			for(int i=0; i<matrix.length; i++) {
-				matrix[i][vars.size()] = Fraction.ONE;
+				matrix[i][IntToVar.size()] = Fraction.ONE;
 			}
 			
 			for(int i=0; i<rules.size(); i++) {
 				String token[] = rules.get(i).split(" ");
-				int indexVar = vars.getIndexFromLabel(token[0]);
+				int indexVar = varToInt.get(token[0]);
+				System.out.println(token[0]);
 				
 				matrix[i][indexVar] = Fraction.minus( matrix[i][indexVar], Fraction.ONE);
 				
@@ -97,7 +116,8 @@ public class prob19b {
 						element = token[2].substring(lastIndex, j);
 						lastIndex = j;
 						
-						indexVar = vars.getIndexFromLabel(element);
+						System.out.println("Element tried: " + element);
+						indexVar = varToInt.get(element);
 						
 						matrix[i][indexVar] = Fraction.plus( matrix[i][indexVar], Fraction.ONE);
 						
@@ -106,7 +126,7 @@ public class prob19b {
 				}
 				//Handle last var:
 				element = token[2].substring(lastIndex, token[2].length());
-				indexVar = vars.getIndexFromLabel(element);
+				indexVar = varToInt.get(element);
 				matrix[i][indexVar] = Fraction.plus( matrix[i][indexVar], Fraction.ONE);
 				
 			}
@@ -121,9 +141,22 @@ public class prob19b {
 			
 			Fraction matrixAnswer[] =  utilsPE.Matrix.solveMatrixSlow(matrix);
 			
-			for(int i=0; i<vars.size(); i++) {
-				System.out.println( "( " + vars.getLabel(i) + ") = " +matrixAnswer[i] + "\t");
+			
+			for(int i=0; i<varToInt.size(); i++) {
+				System.out.println( "( " + IntToVar.get(i) + ") = " +matrixAnswer[i] + "\t");
 			}
+			
+			Fraction result2[][] = utilsPE.Matrix.getReducedRowEchelonForm(matrix);
+
+			System.out.println();
+			for(int i=0; i<result2.length; i++) {
+				for(int j=0; j<result2[0].length; j++) {
+					System.out.print(result2[i][j] + "    ");
+				}
+				System.out.println();
+			}
+			System.out.println();
+			System.out.println();
 			
 			///Step 3:
 			//Count up the answer:
@@ -136,7 +169,7 @@ public class prob19b {
 					element = medicine.substring(lastIndex, i);
 					lastIndex = i;
 					
-					int indexVar = vars.getIndexFromLabel(element);
+					int indexVar = varToInt.get(element);
 					
 					count += matrixAnswer[indexVar].getDecimalFormat();
 					
@@ -144,10 +177,10 @@ public class prob19b {
 			}
 			//handle last element
 			element = medicine.substring(lastIndex, medicine.length());
-			int indexVar = vars.getIndexFromLabel(element);
+			int indexVar = varToInt.get(element);
 			count += matrixAnswer[indexVar].getDecimalFormat();
 			
-			System.out.println("Answer to part 2: " + count);;
+			System.out.println("Answer to part 2: " + count);
 			in.close();
 			
 		} catch(Exception e) {

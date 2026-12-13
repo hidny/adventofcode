@@ -10,7 +10,6 @@ import java.util.Scanner;
 import java.util.Stack;
 
 import number.IsNumber;
-import utils.Mapping;
 import utils.Sort;
 
 public class prob1 {

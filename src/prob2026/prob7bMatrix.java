@@ -22,8 +22,8 @@ public class prob7bMatrix {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			in = new Scanner(new File("in2026/prob2026in0.txt"));
-			//in = new Scanner(new File("in2026/prob2026in7.txt"));
+			//in = new Scanner(new File("in2026/prob2026in0.txt"));
+			in = new Scanner(new File("in2026/prob2026in7.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
@@ -55,11 +55,7 @@ public class prob7bMatrix {
 				
 			}
 
-			int most = 0;
-			int most2 = 0;
-			int most3 = 0;
-			long cur = 0L;
-			ArrayList ints = new ArrayList<Integer>();
+			
 			for(int i=0; i<lines.size(); i++) {
 				
 				line = lines.get(i);
@@ -103,23 +99,24 @@ public class prob7bMatrix {
 			HashMap<String, Integer> varToIndex = new HashMap<String, Integer>();
 			
 			for(int i=0; i<array.length; i++) {
-				varToIndex.put((String)array[i] + ",x", 2*i);
-				varToIndex.put((String)array[i] + ",y", 2*i + 1);
+				varToIndex.put((String)array[i], i);
 				
-				sopl((String)array[i] + " -> " + 2*i);
+				//sopl((String)array[i] + " -> " + i);
 			}
 			
 			// + 1 for the answer column...
-			Fraction matrix[][] = new Fraction[2 * lines.size()][2 * array.length + 1];
+			Fraction matrixX[][] = new Fraction[lines.size()][array.length + 1];
+			Fraction matrixY[][] = new Fraction[lines.size()][array.length + 1];
 			
-			for(int i=0; i<matrix.length; i++) {
-				for(int j=0; j<matrix[0].length; j++) {
-					matrix[i][j] = Fraction.ZERO;
+			for(int i=0; i<matrixX.length; i++) {
+				for(int j=0; j<matrixX[0].length; j++) {
+					matrixX[i][j] = Fraction.ZERO;
+					matrixY[i][j] = Fraction.ZERO;
 				}
 			}
 			
 			
-			int LAST_COLUMN = matrix[0].length - 1;
+			int LAST_COLUMN = matrixX[0].length - 1;
 			
 			for(int i=0; i<lines.size(); i++) {
 				
@@ -132,14 +129,14 @@ public class prob7bMatrix {
 				if(line.contains("is at")) {
 					
 					int dx = pint(tokens[3].split(",")[0]);
-					int dy = pint(tokens[3].split(",")[1]);
 					
-					matrix[2*i][varToIndex.get(lhs + ",x")] = Fraction.ONE;
-					matrix[2*i][LAST_COLUMN] = new Fraction(dx, 1);
+					matrixX[i][varToIndex.get(lhs)] = Fraction.ONE;
+					matrixX[i][LAST_COLUMN] = new Fraction(dx, 1);
 					
 
-					matrix[2*i+1][varToIndex.get(lhs + ",y")] = Fraction.ONE;
-					matrix[2*i+1][LAST_COLUMN] = new Fraction(dy, 1);
+					int dy = pint(tokens[3].split(",")[1]);
+					matrixY[i][varToIndex.get(lhs)] = Fraction.ONE;
+					matrixY[i][LAST_COLUMN] = new Fraction(dy, 1);
 					
 				} else if(line.contains(" from ")) {
 					
@@ -150,30 +147,30 @@ public class prob7bMatrix {
 					String rhs = tokens[tokens.length -1];
 					listVars.add(rhs);
 					
-					matrix[2*i][varToIndex.get(lhs + ",x")] = Fraction.ONE;
-					matrix[2*i][varToIndex.get(rhs + ",x")] = new Fraction(-1, 1);
-					matrix[2*i][LAST_COLUMN] = new Fraction(dx, 1);
+					matrixX[i][varToIndex.get(lhs)] = Fraction.ONE;
+					matrixX[i][varToIndex.get(rhs)] = new Fraction(-1, 1);
+					matrixX[i][LAST_COLUMN] = new Fraction(dx, 1);
 					
 
-					matrix[2*i+1][varToIndex.get(lhs + ",y")] = Fraction.ONE;
-					matrix[2*i+1][varToIndex.get(rhs + ",y")] = new Fraction(-1, 1);
-					matrix[2*i+1][LAST_COLUMN] = new Fraction(dy, 1);
+					matrixY[i][varToIndex.get(lhs)] = Fraction.ONE;
+					matrixY[i][varToIndex.get(rhs)] = new Fraction(-1, 1);
+					matrixY[i][LAST_COLUMN] = new Fraction(dy, 1);
 					
 				} else if(line.contains("is between")) {
 					
 					String X = tokens[3];
 					String Y = tokens[5];
 					
-					matrix[2*i][varToIndex.get(lhs + ",x")] = new Fraction(-2, 1);
-					matrix[2*i][varToIndex.get(X + ",x")] = Fraction.ONE;
-					matrix[2*i][varToIndex.get(Y + ",x")] = Fraction.ONE;
-					matrix[2*i][LAST_COLUMN] = Fraction.ZERO;
+					matrixX[i][varToIndex.get(lhs)] = new Fraction(-2, 1);
+					matrixX[i][varToIndex.get(X)] = Fraction.ONE;
+					matrixX[i][varToIndex.get(Y)] = Fraction.ONE;
+					matrixX[i][LAST_COLUMN] = Fraction.ZERO;
 					
 
-					matrix[2*i+1][varToIndex.get(lhs + ",y")] = new Fraction(-2, 1);
-					matrix[2*i+1][varToIndex.get(X + ",y")] = Fraction.ONE;
-					matrix[2*i+1][varToIndex.get(Y + ",y")] = Fraction.ONE;
-					matrix[2*i+1][LAST_COLUMN] = Fraction.ZERO;
+					matrixY[i][varToIndex.get(lhs)] = new Fraction(-2, 1);
+					matrixY[i][varToIndex.get(X)] = Fraction.ONE;
+					matrixY[i][varToIndex.get(Y)] = Fraction.ONE;
+					matrixY[i][LAST_COLUMN] = Fraction.ZERO;
 				}
 			}
 
@@ -181,73 +178,87 @@ public class prob7bMatrix {
 
 			sopl();
 			sopl("Start solve!");
-			if(matrix.length < 100) {
-				for(int i=0; i<matrix.length; i++) {
-					for(int j=0; j<matrix[0].length; j++) {
-						sop(matrix[i][j] + "    ");
+			if(matrixX.length < 100) {
+				for(int i=0; i<matrixX.length; i++) {
+					for(int j=0; j<matrixX[0].length; j++) {
+						sop(matrixX[i][j] + "    ");
 					}
 					sopl();
 				}
 			}
 			//Fraction solved[] = Matrix.solveMatrixSlow(matrix);
 			
-			Fraction solved[][] = Matrix.getRowEchelonForm(matrix);
-			solved = Matrix.getReducedRowEchelonForm(solved);
+			//TOOD: solve X:
 			
-			sopl("Row reduced:");
-
-			if(matrix.length < 100) {
-				for(int i=0; i<solved.length; i++) {
-					for(int j=0; j<solved[0].length; j++) {
-						sop(solved[i][j] + "    ");
-					}
-					sopl();
-				}
-				
-				for(int i=0; i<array.length; i++) {
-					sopl(i + " -> " + array[i]);
-				}
-				sopl();
-			}
+			double answerX = solveMatrix(matrixX, "X", array);
+			double answerY = solveMatrix(matrixY, "X", array);
 			
-			String answer = "";
-			sopl(array.length + " vs " + solved.length);
-			for(int i=0; i<solved.length; i++) {
-
-				int relevantJ = -1;
-				int numFound = 0;
-				
-				for(int j=0; j<solved[0].length - 1; j++) {
-					if(solved[i][j].compareTo(Fraction.ZERO) != 0) {
-						relevantJ = j;
-						numFound++;
-					}
-				}
-				
-				if(numFound == 1) {
-					if(relevantJ % 2 == 0) {
-						sopl(array[relevantJ/2] + ".x -> " + Fraction.divide( solved[i][LAST_COLUMN], solved[i][relevantJ]));
-						
-					} else {
-						sopl(array[relevantJ/2] + ".y -> " + Fraction.divide( solved[i][LAST_COLUMN], solved[i][relevantJ]));
-						
-						
-					}
-					
-
-					if(array[relevantJ/2].equals("X")) {
-						answer += Fraction.divide( solved[i][LAST_COLUMN], solved[i][relevantJ]) + ",";
-					}
-				}
-			}
+			sopl("Answer: " + answerX + ","+ answerY);
 			
-			sopl("Answer: " + answer);
+			int answerXI = (int)answerX;
+			int answerYI = (int)answerY;
+			sopl("Answer with \".0\" at end: " + answerXI + ","+ answerYI);
 			in.close();
 			
 		} catch(Exception e) {
 			e.printStackTrace();
 		} finally {
 		}
+	}
+	
+	public static double solveMatrix(Fraction matrix[][], String labelTarget, Object array[]) {
+		
+		int LAST_COLUMN = matrix[0].length - 1;
+		
+		Fraction solved[][] = Matrix.getReducedRowEchelonForm(matrix);
+		//solved = Matrix.getReducedRowEchelonForm(solved);
+		
+		sopl("Row reduced:");
+
+		if(matrix.length < 100) {
+			for(int i=0; i<solved.length; i++) {
+				for(int j=0; j<solved[0].length; j++) {
+					sop(solved[i][j] + "    ");
+				}
+				sopl();
+			}
+			
+			for(int i=0; i<array.length; i++) {
+				sopl(i + " -> " + array[i]);
+			}
+			sopl();
+		}
+		
+		double answer = 0.0;
+		
+		sopl(array.length + " vs " + solved.length);
+		
+		for(int i=0; i<solved.length; i++) {
+
+			int relevantJ = -1;
+			int numFound = 0;
+			
+			for(int j=0; j<solved[0].length - 1; j++) {
+				if(solved[i][j].compareTo(Fraction.ZERO) != 0) {
+					relevantJ = j;
+					numFound++;
+				}
+			}
+			
+			if(numFound == 1) {
+				sopl(array[relevantJ] + " -> " + Fraction.divide( solved[i][LAST_COLUMN], solved[i][relevantJ]));
+					
+				
+
+				if(array[relevantJ].equals(labelTarget)) {
+					answer = Fraction.divide( solved[i][LAST_COLUMN], solved[i][relevantJ]).getDecimalFormat();
+				}
+			}
+		}
+		
+		
+		return answer;
+		
 	}
 
 	public static void sop(Object a) {

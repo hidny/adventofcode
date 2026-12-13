@@ -9,7 +9,7 @@ public class Matrix {
 	//START OF MATRIX FUNCTIONS:
 			public static Fraction[] solveMatrixSlow(Fraction matrix[][]) {
 				Fraction result[][] = hardCopyMatrix(matrix);
-				result = getRowEchelonForm(result);
+				//result = getRowEchelonForm(result);
 				result = getReducedRowEchelonForm(result);
 				
 				Fraction answer[] = new Fraction[result.length];
@@ -32,65 +32,69 @@ public class Matrix {
 				return copy;
 			}
 			
-			public static Fraction[][] getRowEchelonForm(Fraction matrix[][]) {
+			public static Fraction[][] getReducedRowEchelonForm(Fraction matrix[][]) {
 				Fraction result[][] = hardCopyMatrix(matrix);
 				
-				boolean foundPivot = false;
 				
-				for(int i=0; i<result.length && i<result[0].length; i++) {
+				OUTER_LOOP:
+				for(int i=0, curPivotColIndex = 0; i<result.length  && curPivotColIndex<result[0].length; i++, curPivotColIndex++) {
 					
-					System.out.println("Debug getRowEchelonForm: " + i);
+					if(result.length > 500 && i % 50 == 0) {
+						System.out.println("Matrix solver running and slow...");
+						System.out.println("In getRowEchelonForm and up to row: " + i + " out of " + result.length);
+						System.out.println("");
+					}
 					
-					//Make sure the pivot? is non zero...
-					if(result[i][i].compareTo(Fraction.ZERO) == 0) {
+					boolean foundPivot = false;
+					while(foundPivot == false) {
 						
-						for(int j=i+1; j<result.length; j++) {
+						//Make sure the pivot? is non zero...
+						if(result[i][curPivotColIndex].compareTo(Fraction.ZERO) == 0) {
 							
-							if(result[j][i].compareTo(Fraction.ZERO) != 0) {
-								foundPivot = true;
-								swapRows(result, i, j);
-								break;
+							for(int i2=i+1; i2<result.length; i2++) {
+								
+								if(result[i2][curPivotColIndex].compareTo(Fraction.ZERO) != 0) {
+									foundPivot = true;
+									swapRows(result, i, i2);
+									break;
+								}
+							}
+						} else {
+							foundPivot = true;
+						}
+						
+						if(foundPivot == false) {
+							
+							curPivotColIndex++;
+							
+							if(curPivotColIndex >= result[0].length) {
+								System.out.println("BREAK OUTER");
+								break OUTER_LOOP;
 							}
 						}
-					} else {
-						foundPivot = true;
-					}
-					
-					if(foundPivot == false) {
-						System.out.println("ERROR: couldn't find pivot!");
-						System.exit(0);
 					}
 					
 					
-					Fraction pivot = result[i][i];
+					Fraction pivot = result[i][curPivotColIndex];
+					
 					if(pivot.compareTo(Fraction.ZERO) != 0) {
 						result[i] = multiplyRow(result[i], Fraction.divide(Fraction.ONE, pivot));
 					
-						for(int j=i+1; j<result.length; j++) {
-							result[j] = addRows(result[j], multiplyRow(result[i], Fraction.mult(new Fraction(-1, 1), result[j][i])));
+						for(int i2=0; i2<result.length; i2++) {
+							if(i == i2) {
+								continue;
+							}
+							result[i2] = addRows(result[i2], multiplyRow(result[i], Fraction.mult(new Fraction(-1, 1), result[i2][curPivotColIndex])));
 						}
+					} else {
+						System.out.println("ERROR: no pivot found!");
+						System.exit(1);
 					}
 				}
 				
 				return result;
 			}
 			
-			public static Fraction[][] getReducedRowEchelonForm(Fraction matrix[][]) {
-				Fraction result[][] = hardCopyMatrix(matrix);
-				
-				for(int i=0; i<result.length && i<result[0].length; i++) {
-
-					System.out.println("Debug getReducedRowEchelonForm: " + i);
-					
-					if(result[i][i].compareTo(Fraction.ONE) == 0) {
-						for(int j=i-1; j>=0; j--) {
-							result[j] = addRows(result[j], multiplyRow(result[i], Fraction.mult(new Fraction(-1, 1), result[j][i])));
-						}
-					}
-				}
-				
-				return result;
-			}
 			
 			private static Fraction[] multiplyRow(Fraction matrix[], Fraction mult) {
 				Fraction ret[] = new Fraction[matrix.length];
