@@ -22,8 +22,8 @@ public class prob7bMatrix {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			//in = new Scanner(new File("in2026/prob2026in0.txt"));
-			in = new Scanner(new File("in2026/prob2026in7.txt"));
+			in = new Scanner(new File("in2026/prob2026in0.txt"));
+			//in = new Scanner(new File("in2026/prob2026in7.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
