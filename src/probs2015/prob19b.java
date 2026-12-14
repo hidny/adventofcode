@@ -21,7 +21,6 @@ public class prob19b {
 			//in = new Scanner(new File("in2015/prob2015in0.txt"));
 			String medicine = "";
 			
-			int numRules = 0;
 			HashMap<String, Integer> varToInt = new HashMap<String, Integer>();
 			HashMap<Integer, String> IntToVar = new HashMap<Integer, String>();
 			
@@ -73,8 +72,6 @@ public class prob19b {
 						currentIndexAdd++;
 					}
 					
-					numRules++;
-					
 				} else if(token.length == 1 ){
 					medicine = in.nextLine();
 				}
@@ -90,7 +87,7 @@ public class prob19b {
 			}
 			System.out.println();
 			
-			Fraction matrix[][] = new Fraction[numRules][IntToVar.size() + 1];
+			Fraction matrix[][] = new Fraction[rules.size() + 3][IntToVar.size() + 1];
 			
 			for(int i=0; i<matrix.length; i++) {
 				for(int j=0; j<matrix[0].length; j++) {
@@ -103,9 +100,13 @@ public class prob19b {
 			}
 			
 			for(int i=0; i<rules.size(); i++) {
+				
+			//	System.out.println();
+			//	System.out.println("New rule:");
+				
 				String token[] = rules.get(i).split(" ");
 				int indexVar = varToInt.get(token[0]);
-				System.out.println(token[0]);
+				//System.out.println(token[0]);
 				
 				matrix[i][indexVar] = Fraction.minus( matrix[i][indexVar], Fraction.ONE);
 				
@@ -116,7 +117,7 @@ public class prob19b {
 						element = token[2].substring(lastIndex, j);
 						lastIndex = j;
 						
-						System.out.println("Element tried: " + element);
+						//System.out.println("next RHS element: " + element);
 						indexVar = varToInt.get(element);
 						
 						matrix[i][indexVar] = Fraction.plus( matrix[i][indexVar], Fraction.ONE);
@@ -127,10 +128,33 @@ public class prob19b {
 				//Handle last var:
 				element = token[2].substring(lastIndex, token[2].length());
 				indexVar = varToInt.get(element);
+				//System.out.println("last RHS element: " + element);
 				matrix[i][indexVar] = Fraction.plus( matrix[i][indexVar], Fraction.ONE);
 				
 			}
 			
+			//Manually say that e = 0, O = 0, and Rn = 0
+			//TODO: Why does that work?
+			// I feel like it was just guessing...
+			// e = 0 makes sense because it takes 0 steps to get there
+			// Rn = 0 makes sense because Rn + Ar = 0 and Rn is always with Ar,
+			//  so might as well say Rn = 0. (If Rn = 10, Ar=-10, and we get same answer)
+			// O = 0 because O makes me think of 0...
+			// I don't know...
+			int indexVarTmp = varToInt.get("e");
+			matrix[rules.size()][indexVarTmp] = Fraction.ONE;
+			matrix[rules.size()][matrix[0].length - 1]  = Fraction.ZERO;
+			
+			indexVarTmp = varToInt.get("O");
+			matrix[rules.size()+1][indexVarTmp] = Fraction.ONE;
+			matrix[rules.size()+1][matrix[0].length - 1]  = Fraction.ZERO;
+			
+
+			indexVarTmp = varToInt.get("Rn");
+			matrix[rules.size()+2][indexVarTmp] = Fraction.ONE;
+			matrix[rules.size()+2][matrix[0].length - 1]  = Fraction.ZERO;
+			
+			//END TODO
 			
 			for(int i=0; i<matrix.length; i++) {
 				for(int j=0; j<matrix[0].length; j++) {
