@@ -161,6 +161,18 @@ public class prob12 {
 
 			//Solve the mudane ones:
 			
+			long mundane[][][] = new long[numRooms][4][4];
+			
+			String dir[] = new String[4];
+			dir[0] = "up";
+			dir[1] = "right";
+			dir[2] = "down";
+			dir[3] = "left";
+			
+			sopl("----------");
+			
+			long minLeftToRight = BIG_NUM;
+			
 			for(int i=0; i<numRooms; i++) {
 				
 				//6 ways to enter/exit...
@@ -169,13 +181,43 @@ public class prob12 {
 					//TODO: for now, left to right.
 				//}
 				
-				sopl("Left to right for room " + indexToRoom.get(i) + ":" );
-				long numStepsThru = solveMundane(3, 1, baseRoom[i]);
+				for(int startI=0; startI<4; startI++) {
+					for(int endI=0; endI<4; endI++) {
+						
+						if(startI==endI) {
+							mundane[i][startI][endI] = 0;
+						} else {
+							mundane[i][startI][endI] = solveMundane(startI, endI, baseRoom[i]);
+							
+							if(startI < endI) {
+								sopl("Room " + indexToRoom.get(i) + " from " + dir[startI] + " to " + dir[endI] + ": " + mundane[i][startI][endI]);
+							}
+							
+							if(startI == 3 && endI == 1 && mundane[i][startI][endI] < minLeftToRight) {
+								minLeftToRight = mundane[i][startI][endI];
+							}
+						}
+						
+					}
+				}
 				
-				sopl(numStepsThru);
+				for(int startI=0; startI<4; startI++) {
+					for(int endI=0; endI<4; endI++) {
+						
+						if(startI>endI) {
+							if(mundane[i][startI][endI] != mundane[i][endI][startI]) {
+								sopl("Error! Bad Calc mundane!");
+								exit(1);
+							}
+						}
+						
+					}
+				}
+				
 				sopl();
 			}
 
+			sopl("Min left to right: " + minLeftToRight);
 			sopl("Answer: " + cur);
 			in.close();
 			
