@@ -180,5 +180,17 @@ public class AstarAlgo {
 		
 		return path;
 	}
+	
+	
+	public static double getCostOfOptimalPath(ArrayList<AstarNode> optimal) {
+		
+		double ret = 0;
+		
+		for(int i=0; i<optimal.size() - 1; i++) {
+			ret += optimal.get(i).getCostOfMove(optimal.get(i+1));
+		}
+		
+		return ret;
+	}
 
 }

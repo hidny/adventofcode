@@ -21,8 +21,8 @@ public class prob12 {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			//in = new Scanner(new File("in2026/prob2026in0.txt"));
-			in = new Scanner(new File("in2026/prob2026in12.txt"));
+			in = new Scanner(new File("in2026/prob2026in0.txt"));
+			//in = new Scanner(new File("in2026/prob2026in12.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
@@ -175,11 +175,6 @@ public class prob12 {
 			
 			for(int i=0; i<numRooms; i++) {
 				
-				//6 ways to enter/exit...
-				//for(int j=0; j<6; j++) {
-					
-					//TODO: for now, left to right.
-				//}
 				
 				for(int startI=0; startI<4; startI++) {
 					for(int endI=0; endI<4; endI++) {
@@ -218,6 +213,69 @@ public class prob12 {
 			}
 
 			sopl("Min left to right: " + minLeftToRight);
+			
+			//TODO: Do room T... and get the value of 40 (or 41 - 1)
+			
+			int startRoomIndex = roomToIndex.get("T");
+			
+
+			//HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
+			//boolean baseRoom[][][] = new boolean[numRooms][][];
+			//char recursiveRoom[][][] = new char[numRooms][][];
+
+			//Solve the mudane ones:
+			//long mundane[][][] = new long[numRooms][4][4];
+			
+			long best = -1;
+			
+			for(int startI=0; startI<recursiveRoom[startRoomIndex].length; startI++) {
+				
+				sopl();
+				int startJ = 0;
+				int goalI = -1;
+				
+				//Go to the very right:
+				int goalJ = recursiveRoom[startRoomIndex][0].length;
+				
+				boolean justGoRight = true;
+				
+				prob12RecRoomMeasure0.setup(
+						roomToIndex,
+						recursiveRoom,
+						mundane,
+						startRoomIndex,
+						startI, startJ,
+						goalI, goalJ, justGoRight,
+						(int)minLeftToRight);
+				
+				int LEFT_ENTRANCE = 3;
+				
+				ArrayList<AstarNode> ret = 
+						aStar.AstarAlgo.astar(prob12RecRoomMeasure0.map2[startI][startJ][LEFT_ENTRANCE], null);
+				
+				if(ret == null) {
+					sopl("No way for startI = " + startI);
+				} else {
+					
+					long curPathCost = (long)aStar.AstarAlgo.getCostOfOptimalPath(ret);
+					
+					if(best == -1 || curPathCost < best) {
+						
+						sopl("Found potential solution for startI = " + startI + ": " + curPathCost);
+						best = curPathCost;
+						
+						for(int i=0; i<ret.size() - 1; i++) {
+							sopl("From: " + ret.get(i) + " to " + ret.get(i) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
+						}
+					}
+				}
+				
+			}
+			sopl("Best (not right, but whatever): " + best);
+			
+			long adjusted = best - 1;
+			sopl("Adjusted answer: " + adjusted);
+			
 			sopl("Answer: " + cur);
 			in.close();
 			
