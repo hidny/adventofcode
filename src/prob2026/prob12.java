@@ -2,6 +2,7 @@ package prob2026;
 import java.io.File;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.LinkedList;
@@ -9,6 +10,7 @@ import java.util.Queue;
 import java.util.Scanner;
 import java.util.Stack;
 
+import aStar.AstarNode;
 import number.IsNumber;
 import utils.Mapping;
 import utils.Sort;
@@ -57,6 +59,26 @@ public class prob12 {
 			int most3 = 0;
 			long cur = 0L;
 			ArrayList ints = new ArrayList<Integer>();
+			
+			String roomName = "";
+			int roomIndex = -1;
+			
+			
+			int numRooms = 0;
+
+			for(int i=0; i<lines.size(); i++) {
+				if(lines.get(i).startsWith("Room ")) {
+					numRooms++;
+				}
+			}
+			sopl("Number of rooms: " + numRooms);
+
+			HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
+			HashMap <Integer, String> indexToRoom = new  HashMap <Integer, String>();
+			boolean baseRoom[][][] = new boolean[numRooms][][];
+			char recursiveRoom[][][] = new char[numRooms][][];
+			
+			
 			for(int i=0; i<lines.size(); i++) {
 				
 				line = lines.get(i);
@@ -64,11 +86,95 @@ public class prob12 {
 				sopl("line:");
 				sopl(line);
 				
+				if(line.startsWith("Room ")) {
+					roomName = line.split("\"")[1];
+					roomIndex++;
+					
+					roomToIndex.put(roomName, roomIndex);
+					indexToRoom.put(roomIndex, roomName);
+					
+				} else if(line.startsWith("#")) {
+					
+
+					int roomHeight = 0;
+					for(int i2=0; i+i2<lines.size(); i2++) {
+						if(lines.get(i + i2).equals("")) {
+							break;
+						}
+						roomHeight++;
+					}
+
+					sopl("height base: " + roomHeight);
+					
+					baseRoom[roomIndex] = new boolean[roomHeight][line.length()];
+					
+					for(int i2=0; i2<roomHeight; i2++) {
+						for(int j2=0; j2<line.length(); j2++) {
+							if(lines.get(i + i2).charAt(j2) == '#') {
+								baseRoom[roomIndex][i2][j2] = false;
+							} else {
+								baseRoom[roomIndex][i2][j2] = true;
+							}
+						}
+					}
+					
+					i+=roomHeight;
+					
+				} else if(line.equals("")) {
+					
+				} else if((line.charAt(0) >= 'A' && line.charAt(0) <= 'Z') 
+						|| (line.charAt(0) >= 'a' && line.charAt(0) <= 'z') 
+						|| (line.charAt(0) >= '0' && line.charAt(0) <= '9')) {
+					
+					int roomHeight = 0;
+					for(int i2=0; i+i2<lines.size(); i2++) {
+						
+						if(lines.get(i + i2).equals("")) {
+							break;
+						}
+						roomHeight++;
+					}
+					
+					sopl("height: " + roomHeight);
+					recursiveRoom[roomIndex] = new char[roomHeight][line.length()];
+					
+					for(int i2=0; i2<roomHeight; i2++) {
+						//sopl(i2);
+						for(int j2=0; j2<line.length(); j2++) {
+							
+							recursiveRoom[roomIndex][i2][j2] = lines.get(i + i2).charAt(j2);
+						}
+					}
+
+					i+=roomHeight;
+				}
+				
 				
 			}
 			
 			
+			//At this point, I'm setup with:
+			//
+			//HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
+			//boolean baseRoom[][][] = new boolean[numRooms][][];
+			//char recursiveRoom[][][] = new char[numRooms][][];
 
+			//Solve the mudane ones:
+			
+			for(int i=0; i<numRooms; i++) {
+				
+				//6 ways to enter/exit...
+				//for(int j=0; j<6; j++) {
+					
+					//TODO: for now, left to right.
+				//}
+				
+				sopl("Left to right for room " + indexToRoom.get(i) + ":" );
+				long numStepsThru = solveMundane(3, 1, baseRoom[i]);
+				
+				sopl(numStepsThru);
+				sopl();
+			}
 
 			sopl("Answer: " + cur);
 			in.close();
@@ -77,6 +183,84 @@ public class prob12 {
 			e.printStackTrace();
 		} finally {
 		}
+	}
+	
+	public static long BIG_NUM = (long)Math.pow(2, 32);
+	
+	public static long solveMundane(int indexStart, int indexEnd, boolean baseRoom[][]) {
+		
+		int startI = getI(indexStart, baseRoom);
+		int startJ = getJ(indexStart, baseRoom);
+
+		int endI = getI(indexEnd, baseRoom);
+		int endJ = getJ(indexEnd, baseRoom);
+		
+		prob12BaseRoomMeasure.setup(baseRoom, startI, startJ, endI, endJ);
+		
+		ArrayList<AstarNode> ret = aStar.AstarAlgo.astar(prob12BaseRoomMeasure.map2[startI][startJ], prob12BaseRoomMeasure.map2[endI][endJ]);
+		
+		
+		
+		if( ret == null) {
+			return BIG_NUM;
+		}
+		
+		//Making it ret.size() because I want the number to go past the room...
+		return ret.size();
+	}
+	
+	public static int getI(int index, boolean baseRoom[][]) {
+		
+		if(index == 0) {
+			return 0;
+			
+		} else if(index == 1) {
+			for(int i=0; i<baseRoom.length; i++) {
+				if(baseRoom[i][baseRoom[0].length - 1] == true) {
+					return i;
+				}
+			}
+			
+		} else if(index == 2) {
+			return baseRoom.length - 1;
+			
+		} else if(index == 3) {
+			for(int i=0; i<baseRoom.length; i++) {
+				if(baseRoom[i][0] == true) {
+					return i;
+				}
+			}
+		}
+		
+		exit(1);
+		return -1;
+	}
+	
+	public static int getJ(int index, boolean baseRoom[][]) {
+		
+		if(index == 0) {
+			for(int j=0; j<baseRoom[0].length; j++) {
+				if(baseRoom[0][j] == true) {
+					return j;
+				}
+			}
+			
+		} else if(index == 1) {
+			return baseRoom[0].length - 1;
+			
+		} else if(index == 2) {
+			for(int j=0; j<baseRoom[0].length; j++) {
+				if(baseRoom[baseRoom.length - 1][j] == true) {
+					return j;
+				}
+			}
+			
+		} else if(index == 3) {
+			return 0;
+		}
+		
+		exit(1);
+		return -1;
 	}
 
 	public static void sop(Object a) {

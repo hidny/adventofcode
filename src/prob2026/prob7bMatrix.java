@@ -197,7 +197,7 @@ public class prob7bMatrix {
 			
 			int answerXI = (int)answerX;
 			int answerYI = (int)answerY;
-			sopl("Answer with \".0\" at end: " + answerXI + ","+ answerYI);
+			sopl("Answer without \".0\" at end: " + answerXI + ","+ answerYI);
 			in.close();
 			
 		} catch(Exception e) {
