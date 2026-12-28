@@ -21,8 +21,8 @@ public class prob12 {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			//in = new Scanner(new File("in2026/prob2026in0.txt"));
-			in = new Scanner(new File("in2026/prob2026in12.txt"));
+			in = new Scanner(new File("in2026/prob2026in0.txt"));
+			//in = new Scanner(new File("in2026/prob2026in12.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
@@ -243,6 +243,7 @@ public class prob12 {
 			char recursiveRoom[][][] = new char[numRooms][][];
 			 */
 
+			/*
 			char recursiveRoomUpper[][][] = recursiveRoom;
 			
 			char recursiveRoom2[][][] = new char
@@ -273,7 +274,15 @@ public class prob12 {
 					}
 				}
 			}
+			*/
+			char recursiveRoomUpper[][][] = recursiveRoom;
 			
+			char recursiveRoom2[][][] = getRecursiveOneLevelUp(
+					recursiveRoomUpper,
+					recursiveRoom,
+					roomToIndex
+				);
+
 
 			solveRecursive(
 					roomToIndex,
@@ -283,7 +292,48 @@ public class prob12 {
 					minLeftToRight,
 					mundane //TODO: make this higher level...
 				);
+
+			sopl("-----------------");
+
 			
+			//Java heap space problem:
+			char recursiveRoom3[][][] = getRecursiveOneLevelUp(
+					recursiveRoom2,
+					recursiveRoom,
+					roomToIndex
+				);
+			
+
+			solveRecursive(
+					roomToIndex,
+					indexToRoom,
+					baseRoom,
+					recursiveRoom3,
+					minLeftToRight,
+					mundane //TODO: make this higher level...
+				);
+			//End java heap space problem.
+			
+			sopl("-----------------");
+
+			//Java heap space problem:
+			char recursiveRoom4[][][] = getRecursiveOneLevelUp(
+					recursiveRoom3,
+					recursiveRoom,
+					roomToIndex
+				);
+			
+
+			solveRecursive(
+					roomToIndex,
+					indexToRoom,
+					baseRoom,
+					recursiveRoom4,
+					minLeftToRight,
+					mundane //TODO: make this higher level...
+				);
+			//End java heap space problem.
+
 			sopl("-----------------");
 			
 			in.close();
@@ -294,6 +344,7 @@ public class prob12 {
 		}
 	}
 	
+	
 	/*
 	 * 
 			HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
@@ -302,13 +353,51 @@ public class prob12 {
 			char recursiveRoom[][][] = new char[numRooms][][];
 			
 	 */
+	
+	public static char[][][] getRecursiveOneLevelUp(
+			char recursiveRoomUpper[][][],
+			char recursiveRoom[][][],
+			HashMap <String, Integer> roomToIndex
+		) {
+		char recursiveRoom2[][][] = new char
+				[recursiveRoomUpper.length]
+				[recursiveRoomUpper[0].length * recursiveRoom[0].length]
+				[recursiveRoomUpper[0][0].length * recursiveRoom[0][0].length];
+		
+		if(recursiveRoom2[0].length != recursiveRoom2[0][0].length) {
+			sopl("Warning: not a square map!");
+		}
+		for(int r=0; r<recursiveRoomUpper.length; r++) {
+			for(int i=0; i<recursiveRoom2[0].length; i++) {
+
+				int indexRecursiveI = i / recursiveRoom[0].length;
+				int indexInnerI = i % recursiveRoom[0].length;
+				
+				for(int j=0; j<recursiveRoom2[0][0].length; j++) {
+					
+
+					int indexRecursiveJ = j / recursiveRoom[0][0].length;
+					int indexInnerJ = j % recursiveRoom[0][0].length;
+					
+					int roomIndexToUse = roomToIndex.get(
+							recursiveRoomUpper[r][indexRecursiveI][indexRecursiveJ] + ""
+							);
+					
+					recursiveRoom2[r][i][j] = recursiveRoom[roomIndexToUse][indexInnerI][indexInnerJ];
+				}
+			}
+		}
+		
+		return recursiveRoom2;
+	}
+	
 	public static void solveRecursive(
 			HashMap <String, Integer> roomToIndex,
 			HashMap <Integer, String> indexToRoom,
 			boolean baseRoom[][][],
 			char recursiveRoom[][][],
 			long minLeftToRight,
-			long mundane[][][] //TODO: make this higher level...
+			long mundane[][][]
 		) {
 		
 
@@ -323,6 +412,8 @@ public class prob12 {
 		//long mundane[][][] = new long[numRooms][4][4];
 		
 		long best = -1;
+		
+		int debugNumGoodPaths = 0;
 		
 		for(int startI=0; startI<recursiveRoom[startRoomIndex].length; startI++) {
 			
@@ -355,11 +446,16 @@ public class prob12 {
 			} else {
 				
 				long curPathCost = (long)aStar.AstarAlgo.getCostOfOptimalPath(ret);
+
+				debugNumGoodPaths++;
 				
 				if(best == -1 || curPathCost < best) {
 					
 					sopl("Found potential solution for startI = " + startI + ": " + curPathCost);
+					
 					best = curPathCost;
+					//TODO: Ahh! there's only one left side entrance that works!
+					
 					
 					/*for(int i=0; i<ret.size() - 1; i++) {
 						sopl("From: " + ret.get(i) + " to " + ret.get(i) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
@@ -368,6 +464,8 @@ public class prob12 {
 			}
 			
 		}
+		
+		sopl("Number of good paths left to right: " + debugNumGoodPaths);
 		sopl("Best (not right, but whatever): " + best);
 		
 		long adjusted = best - 1;

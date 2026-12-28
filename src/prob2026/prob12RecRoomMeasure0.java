@@ -126,7 +126,9 @@ public class prob12RecRoomMeasure0 implements aStar.AstarNode {
 					
 					//sopl(i2);
 					//sopl(j2);
-					ret.add(map2[i2][j2][newEntrace]);
+					if(getCostOfMove(map2[i2][j2][newEntrace]) < prob12.BIG_NUM) {
+						ret.add(map2[i2][j2][newEntrace]);
+					}
 				
 				}
 			}
