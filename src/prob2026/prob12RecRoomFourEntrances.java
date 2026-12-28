@@ -112,10 +112,6 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 			heuristic = Math.abs(j);
 		}
 		
-		if(heuristic < 7) {
-			sopl("heuristic: " + heuristic);
-			sopl("j = " + j);
-		}
 		
 		if(heuristic == 0) {
 

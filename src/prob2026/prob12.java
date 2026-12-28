@@ -21,8 +21,8 @@ public class prob12 {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			in = new Scanner(new File("in2026/prob2026in0.txt"));
-			//in = new Scanner(new File("in2026/prob2026in12.txt"));
+			//in = new Scanner(new File("in2026/prob2026in0.txt"));
+			in = new Scanner(new File("in2026/prob2026in12.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
@@ -227,7 +227,8 @@ public class prob12 {
 			}
 			
 			//TODO: Do room T... and get the value of 40 (or 41 - 1)
-			
+			/*
+			//Old style:
 			solveRecursive(
 					roomToIndex,
 					indexToRoom,
@@ -237,8 +238,67 @@ public class prob12 {
 					mundane //TODO: make this higher level...
 				);
 
-			sopl("-----------------");
+			solveRecursiveDir(
+					roomToIndex,
+					indexToRoom,
+					baseRoom,
+					recursiveRoom,
+					minLeftToRight,
+					mundane, //long lowerLevelScores[][][],
+					roomToIndex.get("T"), //int roomIndex,
+					LEFT_ENTRANCE_INDEX,
+					RIGHT_ENTRANCE_INDEX
+							
+				);
 			
+			sopl("-----------------");
+
+			solveRecursiveDir(
+					roomToIndex,
+					indexToRoom,
+					baseRoom,
+					recursiveRoom,
+					minLeftToRight,
+					mundane, //long lowerLevelScores[][][],
+					roomToIndex.get("T"), //int roomIndex,
+					TOP_ENTRANCE_INDEX,
+					LEFT_ENTRANCE_INDEX
+							
+				);*/
+			sopl("-----------------");
+			sopl("-----------------");
+			sopl("-----------------");
+			//exit(1);
+			
+			sopl();
+			sopl();
+			sopl();
+			
+			for(int baseRoomIndex=0; baseRoomIndex<recursiveRoom.length; baseRoomIndex++) {
+				solveRecursiveDir(
+						roomToIndex,
+						indexToRoom,
+						baseRoom,
+						recursiveRoom,
+						minLeftToRight,
+						mundane, //long lowerLevelScores[][][],
+						baseRoomIndex, //int roomIndex,
+						LEFT_ENTRANCE_INDEX,
+						RIGHT_ENTRANCE_INDEX
+						
+								
+					);
+				sopl("-----------------");
+			}
+			//TODO: AHA LEFt to TOP has 1 way.
+			// left to bottom has 1 way
+			// left to right has 1 way
+			// right to left has 1 way
+			//Guess: just go left to right along 1 (no up or down?)
+			// No...
+			sopl("Done test!");
+			
+			exit(1);
 			
 			char recursiveRoomUpper[][][] = recursiveRoom;
 			
@@ -249,17 +309,38 @@ public class prob12 {
 				);
 
 			//TODO: update: minLeftToRight!!! (As of now, it's too low)
-			solveRecursive(
+			
+
+			solveRecursiveDir(
 					roomToIndex,
 					indexToRoom,
 					baseRoom,
 					recursiveRoom2,
 					minLeftToRight,
-					mundane //TODO: make this higher level...
+					mundane, //long lowerLevelScores[][][],
+					roomToIndex.get("T"), //int roomIndex,
+					LEFT_ENTRANCE_INDEX,
+					RIGHT_ENTRANCE_INDEX
+							
 				);
 
 			sopl("-----------------");
 
+
+			solveRecursiveDir(
+					roomToIndex,
+					indexToRoom,
+					baseRoom,
+					recursiveRoom2,
+					minLeftToRight,
+					mundane, //long lowerLevelScores[][][],
+					roomToIndex.get("T"), //int roomIndex,
+					TOP_ENTRANCE_INDEX,
+					LEFT_ENTRANCE_INDEX
+							
+				);
+			sopl("-----------------");
+			//exit(1);
 			
 			//Java heap space problem:
 			char recursiveRoom3[][][] = getRecursiveOneLevelUp(
@@ -269,14 +350,20 @@ public class prob12 {
 				);
 			
 
-			solveRecursive(
+			solveRecursiveDir(
 					roomToIndex,
 					indexToRoom,
 					baseRoom,
 					recursiveRoom3,
 					minLeftToRight,
-					mundane //TODO: make this higher level...
+					mundane, //long lowerLevelScores[][][],
+					roomToIndex.get("T"), //int roomIndex,
+					LEFT_ENTRANCE_INDEX,
+					RIGHT_ENTRANCE_INDEX
+							
 				);
+
+			
 			//End java heap space problem.
 			
 			sopl("-----------------");
@@ -289,17 +376,35 @@ public class prob12 {
 				);
 			
 
-			solveRecursive(
+			solveRecursiveDir(
 					roomToIndex,
 					indexToRoom,
 					baseRoom,
 					recursiveRoom4,
 					minLeftToRight,
-					mundane //TODO: make this higher level...
+					mundane, //long lowerLevelScores[][][],
+					roomToIndex.get("T"), //int roomIndex,
+					LEFT_ENTRANCE_INDEX,
+					RIGHT_ENTRANCE_INDEX
+							
 				);
 			//End java heap space problem.
 
 			sopl("-----------------");
+			
+
+			solveRecursiveDir(
+					roomToIndex,
+					indexToRoom,
+					baseRoom,
+					recursiveRoom4,
+					minLeftToRight,
+					mundane, //long lowerLevelScores[][][],
+					roomToIndex.get("T"), //int roomIndex,
+					TOP_ENTRANCE_INDEX,
+					BOTTOM_ENTRANCE_INDEX
+							
+				);
 			
 			in.close();
 			
@@ -318,6 +423,142 @@ public class prob12 {
 			char recursiveRoom[][][] = new char[numRooms][][];
 			
 	 */
+
+	public static final int TOP_ENTRANCE_INDEX = 0;
+	public static final int BOTTOM_ENTRANCE_INDEX = 2;
+	
+	public static final int LEFT_ENTRANCE_INDEX = 3;
+	public static final int RIGHT_ENTRANCE_INDEX = 1;
+	
+
+	public static void solveRecursiveDir(
+			HashMap <String, Integer> roomToIndex,
+			HashMap <Integer, String> indexToRoom,
+			boolean baseRoom[][][],
+			char recursiveRoom[][][],
+			long minAnyDir,
+			long lowerLevelScores[][][],
+			int roomIndex,
+			int startDir,
+			int endDir
+					
+		) {
+		
+		if(startDir == endDir) {
+			sopl("ERROR: not crossing anything!");
+			exit(1);
+		}
+
+		//int startRoomIndex = roomToIndex.get("T");
+		int startRoomIndex = roomIndex;
+
+		//HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
+		//boolean baseRoom[][][] = new boolean[numRooms][][];
+		//char recursiveRoom[][][] = new char[numRooms][][];
+
+		//Solve the mudane ones:
+		//long mundane[][][] = new long[numRooms][4][4];
+		
+		long best = -1;
+		
+		int debugNumGoodPaths = 0;
+		
+		for(int trial=0; trial<recursiveRoom[startRoomIndex].length; trial++) {
+			
+			//sopl();
+
+			int startI = -2;
+			int startJ = -2;
+			
+			if(startDir == 0) {
+				startI = 0;
+				
+			} else if(startDir == 1) {
+				startJ = recursiveRoom[startRoomIndex][0].length - 1;
+				
+			} else if(startDir == 2) {
+				startI = recursiveRoom[startRoomIndex].length - 1;
+				
+			} else if(startDir == 3) {
+				startJ = 0;
+				
+			} else {
+				sopl("ERROR: invalid dir!");
+				exit(1);
+			}
+			
+			if(startDir % 2 == 0) {
+				startJ = trial;
+			} else {
+				startI = trial;
+			}
+			if(startI == -2 || startJ == -2) {
+				sopl("ERROR: init startI or startJ!");
+				exit(1);
+			}
+			
+			
+			prob12RecRoomFourEntrances.setup(
+					roomToIndex,
+					recursiveRoom,
+					lowerLevelScores,
+					startRoomIndex,
+					trial, startJ,
+					(int)minAnyDir,
+					startDir,
+					endDir
+					);
+			
+			
+			ArrayList<AstarNode> ret = 
+					aStar.AstarAlgo.astar(prob12RecRoomFourEntrances.map2
+							[prob12RecRoomFourEntrances.actualStartI]
+							[prob12RecRoomFourEntrances.actualStartJ]
+							[startDir],
+						null);
+			
+			 
+			
+			if(ret == null) {
+				sopl("No way for startI = " + trial);
+			} else {
+				
+				long curPathCost = (long)aStar.AstarAlgo.getCostOfOptimalPath(ret);
+
+				debugNumGoodPaths++;
+				
+				if(best == -1 || curPathCost < best) {
+					
+					sopl("Found potential solution for startI = " + trial + ": " + curPathCost);
+					
+					best = curPathCost;
+					//TODO: Ahh! there's only one left side entrance that works!
+					
+					//Debug print:
+					//for(int i=0; i<ret.size() - 1; i++) {
+					//	sopl("From: " + ret.get(i) + " to " + ret.get(i + 1) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
+					//}
+				}
+			}
+			
+		}
+		
+		//TODO: get dirs start to end
+		//TODO: room index -> room name
+		sopl("Number of good paths start to end for room index " + roomIndex + ": " + debugNumGoodPaths);
+		
+		if(debugNumGoodPaths > 1) {
+			sopl("****************************");
+			sopl("****************************");
+			exit(1);
+		}
+		sopl("Best (not right, but whatever): " + best);
+		
+		long adjusted = best - 1;
+		sopl("Adjusted answer: " + adjusted);
+		
+	}
+	
 	
 	public static char[][][] getRecursiveOneLevelUp(
 			char recursiveRoomUpper[][][],
@@ -412,9 +653,6 @@ public class prob12 {
 			
 			//STRRT NEW
 			
-			
-			int LEFT_ENTRANCE_INDEX = 3;
-			int RIGHT_ENTRANCE_INDEX = 1;
 			
 			prob12RecRoomFourEntrances.setup(
 					roomToIndex,
