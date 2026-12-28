@@ -21,8 +21,8 @@ public class prob12 {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			in = new Scanner(new File("in2026/prob2026in0.txt"));
-			//in = new Scanner(new File("in2026/prob2026in12.txt"));
+			//in = new Scanner(new File("in2026/prob2026in0.txt"));
+			in = new Scanner(new File("in2026/prob2026in12.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
@@ -172,6 +172,7 @@ public class prob12 {
 			sopl("----------");
 			
 			long minLeftToRight = BIG_NUM;
+			long minAnyDir = BIG_NUM;
 			
 			for(int i=0; i<numRooms; i++) {
 				
@@ -190,6 +191,10 @@ public class prob12 {
 							
 							if(startI == 3 && endI == 1 && mundane[i][startI][endI] < minLeftToRight) {
 								minLeftToRight = mundane[i][startI][endI];
+							}
+							
+							if(mundane[i][startI][endI] < minAnyDir) {
+								minAnyDir = mundane[i][startI][endI];;
 							}
 						}
 						
@@ -212,77 +217,162 @@ public class prob12 {
 				sopl();
 			}
 
+			sopl("-----------------");
 			sopl("Min left to right: " + minLeftToRight);
+			
+			minLeftToRight = Math.min(2 * minAnyDir, minLeftToRight);
 			
 			//TODO: Do room T... and get the value of 40 (or 41 - 1)
 			
-			int startRoomIndex = roomToIndex.get("T");
-			
+			solveRecursive(
+					roomToIndex,
+					indexToRoom,
+					baseRoom,
+					recursiveRoom,
+					minLeftToRight,
+					mundane //TODO: make this higher level...
+				);
 
-			//HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
-			//boolean baseRoom[][][] = new boolean[numRooms][][];
-			//char recursiveRoom[][][] = new char[numRooms][][];
+			sopl("-----------------");
+			
+			/*
+			 * 
+			HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
+			HashMap <Integer, String> indexToRoom = new  HashMap <Integer, String>();
+			boolean baseRoom[][][] = new boolean[numRooms][][];
+			char recursiveRoom[][][] = new char[numRooms][][];
+			 */
 
-			//Solve the mudane ones:
-			//long mundane[][][] = new long[numRooms][4][4];
+			char recursiveRoomUpper[][][] = recursiveRoom;
 			
-			long best = -1;
+			char recursiveRoom2[][][] = new char
+					[numRooms]
+					[recursiveRoomUpper[0].length * recursiveRoom[0].length]
+					[recursiveRoomUpper[0][0].length * recursiveRoom[0][0].length];
 			
-			for(int startI=0; startI<recursiveRoom[startRoomIndex].length; startI++) {
-				
-				sopl();
-				int startJ = 0;
-				int goalI = -1;
-				
-				//Go to the very right:
-				int goalJ = recursiveRoom[startRoomIndex][0].length;
-				
-				boolean justGoRight = true;
-				
-				prob12RecRoomMeasure0.setup(
-						roomToIndex,
-						recursiveRoom,
-						mundane,
-						startRoomIndex,
-						startI, startJ,
-						goalI, goalJ, justGoRight,
-						(int)minLeftToRight);
-				
-				int LEFT_ENTRANCE = 3;
-				
-				ArrayList<AstarNode> ret = 
-						aStar.AstarAlgo.astar(prob12RecRoomMeasure0.map2[startI][startJ][LEFT_ENTRANCE], null);
-				
-				if(ret == null) {
-					sopl("No way for startI = " + startI);
-				} else {
+			if(recursiveRoom2[0].length != recursiveRoom2[0][0].length) {
+				sopl("Warning: not a square map!");
+			}
+			for(int r=0; r<numRooms; r++) {
+				for(int i=0; i<recursiveRoom2[0].length; i++) {
+
+					int indexRecursiveI = i / recursiveRoom[0].length;
+					int indexInnerI = i % recursiveRoom[0].length;
 					
-					long curPathCost = (long)aStar.AstarAlgo.getCostOfOptimalPath(ret);
-					
-					if(best == -1 || curPathCost < best) {
+					for(int j=0; j<recursiveRoom2[0][0].length; j++) {
 						
-						sopl("Found potential solution for startI = " + startI + ": " + curPathCost);
-						best = curPathCost;
+
+						int indexRecursiveJ = j / recursiveRoom[0][0].length;
+						int indexInnerJ = j % recursiveRoom[0][0].length;
 						
-						for(int i=0; i<ret.size() - 1; i++) {
-							sopl("From: " + ret.get(i) + " to " + ret.get(i) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
-						}
+						int roomIndexToUse = roomToIndex.get(
+								recursiveRoomUpper[r][indexRecursiveI][indexRecursiveJ] + ""
+								);
+						
+						recursiveRoom2[r][i][j] = recursiveRoom[roomIndexToUse][indexInnerI][indexInnerJ];
 					}
 				}
-				
 			}
-			sopl("Best (not right, but whatever): " + best);
 			
-			long adjusted = best - 1;
-			sopl("Adjusted answer: " + adjusted);
+
+			solveRecursive(
+					roomToIndex,
+					indexToRoom,
+					baseRoom,
+					recursiveRoom2,
+					minLeftToRight,
+					mundane //TODO: make this higher level...
+				);
 			
-			sopl("Answer: " + cur);
+			sopl("-----------------");
+			
 			in.close();
 			
 		} catch(Exception e) {
 			e.printStackTrace();
 		} finally {
 		}
+	}
+	
+	/*
+	 * 
+			HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
+			HashMap <Integer, String> indexToRoom = new  HashMap <Integer, String>();
+			boolean baseRoom[][][] = new boolean[numRooms][][];
+			char recursiveRoom[][][] = new char[numRooms][][];
+			
+	 */
+	public static void solveRecursive(
+			HashMap <String, Integer> roomToIndex,
+			HashMap <Integer, String> indexToRoom,
+			boolean baseRoom[][][],
+			char recursiveRoom[][][],
+			long minLeftToRight,
+			long mundane[][][] //TODO: make this higher level...
+		) {
+		
+
+		int startRoomIndex = roomToIndex.get("T");
+		
+
+		//HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
+		//boolean baseRoom[][][] = new boolean[numRooms][][];
+		//char recursiveRoom[][][] = new char[numRooms][][];
+
+		//Solve the mudane ones:
+		//long mundane[][][] = new long[numRooms][4][4];
+		
+		long best = -1;
+		
+		for(int startI=0; startI<recursiveRoom[startRoomIndex].length; startI++) {
+			
+			//sopl();
+			
+			int startJ = 0;
+			int goalI = -1;
+			
+			//Go to the very right:
+			int goalJ = recursiveRoom[startRoomIndex][0].length;
+			
+			boolean justGoRight = true;
+			
+			prob12RecRoomMeasure0.setup(
+					roomToIndex,
+					recursiveRoom,
+					mundane,
+					startRoomIndex,
+					startI, startJ,
+					goalI, goalJ, justGoRight,
+					(int)minLeftToRight);
+			
+			int LEFT_ENTRANCE = 3;
+			
+			ArrayList<AstarNode> ret = 
+					aStar.AstarAlgo.astar(prob12RecRoomMeasure0.map2[startI][startJ][LEFT_ENTRANCE], null);
+			
+			if(ret == null) {
+				sopl("No way for startI = " + startI);
+			} else {
+				
+				long curPathCost = (long)aStar.AstarAlgo.getCostOfOptimalPath(ret);
+				
+				if(best == -1 || curPathCost < best) {
+					
+					sopl("Found potential solution for startI = " + startI + ": " + curPathCost);
+					best = curPathCost;
+					
+					/*for(int i=0; i<ret.size() - 1; i++) {
+						sopl("From: " + ret.get(i) + " to " + ret.get(i) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
+					}*/
+				}
+			}
+			
+		}
+		sopl("Best (not right, but whatever): " + best);
+		
+		long adjusted = best - 1;
+		sopl("Adjusted answer: " + adjusted);
+		
 	}
 	
 	public static long BIG_NUM = (long)Math.pow(2, 32);
