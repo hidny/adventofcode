@@ -193,7 +193,7 @@ public class prob12 {
 								minLeftToRight = mundane[i][startI][endI];
 							}
 							
-							if(mundane[i][startI][endI] < minAnyDir) {
+							if(startI < endI && mundane[i][startI][endI] < minAnyDir) {
 								minAnyDir = mundane[i][startI][endI];;
 							}
 						}
@@ -221,6 +221,10 @@ public class prob12 {
 			sopl("Min left to right: " + minLeftToRight);
 			
 			minLeftToRight = Math.min(2 * minAnyDir, minLeftToRight);
+			if(minLeftToRight < 2) {
+				sopl("Min left to right too small...");
+				exit(1);
+			}
 			
 			//TODO: Do room T... and get the value of 40 (or 41 - 1)
 			
@@ -235,46 +239,7 @@ public class prob12 {
 
 			sopl("-----------------");
 			
-			/*
-			 * 
-			HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
-			HashMap <Integer, String> indexToRoom = new  HashMap <Integer, String>();
-			boolean baseRoom[][][] = new boolean[numRooms][][];
-			char recursiveRoom[][][] = new char[numRooms][][];
-			 */
-
-			/*
-			char recursiveRoomUpper[][][] = recursiveRoom;
 			
-			char recursiveRoom2[][][] = new char
-					[numRooms]
-					[recursiveRoomUpper[0].length * recursiveRoom[0].length]
-					[recursiveRoomUpper[0][0].length * recursiveRoom[0][0].length];
-			
-			if(recursiveRoom2[0].length != recursiveRoom2[0][0].length) {
-				sopl("Warning: not a square map!");
-			}
-			for(int r=0; r<numRooms; r++) {
-				for(int i=0; i<recursiveRoom2[0].length; i++) {
-
-					int indexRecursiveI = i / recursiveRoom[0].length;
-					int indexInnerI = i % recursiveRoom[0].length;
-					
-					for(int j=0; j<recursiveRoom2[0][0].length; j++) {
-						
-
-						int indexRecursiveJ = j / recursiveRoom[0][0].length;
-						int indexInnerJ = j % recursiveRoom[0][0].length;
-						
-						int roomIndexToUse = roomToIndex.get(
-								recursiveRoomUpper[r][indexRecursiveI][indexRecursiveJ] + ""
-								);
-						
-						recursiveRoom2[r][i][j] = recursiveRoom[roomIndexToUse][indexInnerI][indexInnerJ];
-					}
-				}
-			}
-			*/
 			char recursiveRoomUpper[][][] = recursiveRoom;
 			
 			char recursiveRoom2[][][] = getRecursiveOneLevelUp(
@@ -283,7 +248,7 @@ public class prob12 {
 					roomToIndex
 				);
 
-
+			//TODO: update: minLeftToRight!!! (As of now, it's too low)
 			solveRecursive(
 					roomToIndex,
 					indexToRoom,
@@ -418,15 +383,17 @@ public class prob12 {
 		for(int startI=0; startI<recursiveRoom[startRoomIndex].length; startI++) {
 			
 			//sopl();
-			
+
 			int startJ = 0;
+			
+			//START OLD
+			/*
 			int goalI = -1;
 			
 			//Go to the very right:
 			int goalJ = recursiveRoom[startRoomIndex][0].length;
 			
 			boolean justGoRight = true;
-			
 			prob12RecRoomMeasure0.setup(
 					roomToIndex,
 					recursiveRoom,
@@ -440,6 +407,38 @@ public class prob12 {
 			
 			ArrayList<AstarNode> ret = 
 					aStar.AstarAlgo.astar(prob12RecRoomMeasure0.map2[startI][startJ][LEFT_ENTRANCE], null);
+			 */
+			//END OLD
+			
+			//STRRT NEW
+			
+			
+			int LEFT_ENTRANCE_INDEX = 3;
+			int RIGHT_ENTRANCE_INDEX = 1;
+			
+			prob12RecRoomFourEntrances.setup(
+					roomToIndex,
+					recursiveRoom,
+					mundane,
+					startRoomIndex,
+					startI, startJ,
+					(int)minLeftToRight,
+					LEFT_ENTRANCE_INDEX,
+					RIGHT_ENTRANCE_INDEX
+					);
+			
+			
+			ArrayList<AstarNode> ret = 
+					aStar.AstarAlgo.astar(prob12RecRoomFourEntrances.map2
+							[prob12RecRoomFourEntrances.actualStartI]
+							[prob12RecRoomFourEntrances.actualStartJ]
+							[LEFT_ENTRANCE_INDEX],
+						null);
+			
+			//END NEW
+			///
+			///
+			 
 			
 			if(ret == null) {
 				sopl("No way for startI = " + startI);
@@ -457,9 +456,9 @@ public class prob12 {
 					//TODO: Ahh! there's only one left side entrance that works!
 					
 					
-					/*for(int i=0; i<ret.size() - 1; i++) {
-						sopl("From: " + ret.get(i) + " to " + ret.get(i) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
-					}*/
+					for(int i=0; i<ret.size() - 1; i++) {
+						sopl("From: " + ret.get(i) + " to " + ret.get(i + 1) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
+					}
 				}
 			}
 			
