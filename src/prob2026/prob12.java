@@ -274,32 +274,7 @@ public class prob12 {
 			sopl();
 			sopl();
 			
-			for(int baseRoomIndex=0; baseRoomIndex<recursiveRoom.length; baseRoomIndex++) {
-				solveRecursiveDir(
-						roomToIndex,
-						indexToRoom,
-						baseRoom,
-						recursiveRoom,
-						minLeftToRight,
-						mundane, //long lowerLevelScores[][][],
-						baseRoomIndex, //int roomIndex,
-						LEFT_ENTRANCE_INDEX,
-						RIGHT_ENTRANCE_INDEX
-						
-								
-					);
-				sopl("-----------------");
-			}
-			//TODO: AHA LEFt to TOP has 1 way.
-			// left to bottom has 1 way
-			// left to right has 1 way
-			// right to left has 1 way
-			//Guess: just go left to right along 1 (no up or down?)
-			// No...
-			sopl("Done test!");
-			
-			exit(1);
-			
+
 			char recursiveRoomUpper[][][] = recursiveRoom;
 			
 			char recursiveRoom2[][][] = getRecursiveOneLevelUp(
@@ -307,6 +282,109 @@ public class prob12 {
 					recursiveRoom,
 					roomToIndex
 				);
+			
+			for(int baseRoomIndex=0; baseRoomIndex<recursiveRoom.length; baseRoomIndex++) {
+				solveRecursiveDir(
+						roomToIndex,
+						indexToRoom,
+						baseRoom,
+						//recursiveRoom,
+						recursiveRoom2,
+						minLeftToRight,
+						mundane, //long lowerLevelScores[][][],
+						baseRoomIndex, //int roomIndex,
+						RIGHT_ENTRANCE_INDEX,
+						LEFT_ENTRANCE_INDEX
+						
+								
+					);
+				sopl();
+				sopl("LEFT TO TOP:");
+				solveRecursiveDir(
+						roomToIndex,
+						indexToRoom,
+						baseRoom,
+						//recursiveRoom,
+						recursiveRoom2,
+						minLeftToRight,
+						mundane, //long lowerLevelScores[][][],
+						baseRoomIndex, //int roomIndex,
+						RIGHT_ENTRANCE_INDEX,
+						TOP_ENTRANCE_INDEX
+								
+					);
+				sopl();
+				sopl("LEFT TO BOTTOM:");
+				solveRecursiveDir(
+						roomToIndex,
+						indexToRoom,
+						baseRoom,
+						//recursiveRoom,
+						recursiveRoom2,
+						minLeftToRight,
+						mundane, //long lowerLevelScores[][][],
+						baseRoomIndex, //int roomIndex,
+						RIGHT_ENTRANCE_INDEX,
+						BOTTOM_ENTRANCE_INDEX
+								
+					);
+				sopl();
+				sopl("RIGHT TO TOP:");
+				solveRecursiveDir(
+						roomToIndex,
+						indexToRoom,
+						baseRoom,
+						//recursiveRoom,
+						recursiveRoom2,
+						minLeftToRight,
+						mundane, //long lowerLevelScores[][][],
+						baseRoomIndex, //int roomIndex,
+						RIGHT_ENTRANCE_INDEX,
+						TOP_ENTRANCE_INDEX
+								
+					);
+				sopl();
+				sopl("RIGHT TO BOTTOM:");
+				solveRecursiveDir(
+						roomToIndex,
+						indexToRoom,
+						baseRoom,
+						//recursiveRoom,
+						recursiveRoom2,
+						minLeftToRight,
+						mundane, //long lowerLevelScores[][][],
+						baseRoomIndex, //int roomIndex,
+						RIGHT_ENTRANCE_INDEX,
+						BOTTOM_ENTRANCE_INDEX
+								
+					);
+				sopl();
+				sopl("TOP TO BOTTOM:");
+				solveRecursiveDir(
+						roomToIndex,
+						indexToRoom,
+						baseRoom,
+						//recursiveRoom,
+						recursiveRoom2,
+						minLeftToRight,
+						mundane, //long lowerLevelScores[][][],
+						baseRoomIndex, //int roomIndex,
+						TOP_ENTRANCE_INDEX,
+						BOTTOM_ENTRANCE_INDEX
+								
+					);
+				sopl("-----------------");
+			}
+			//TODO: AHA LEFt to TOP has 1 way.
+			// left to bottom has 1 way 
+			// left to right has 1 way(recursiveRoom2 has 1 or 0 ways)
+			// right to left has 1 way
+			//Guess: just go left to right along 1 (no up or down?)
+			// No...
+			sopl("Done test!");
+			
+			exit(1);
+			
 
 			//TODO: update: minLeftToRight!!! (As of now, it's too low)
 			
@@ -520,7 +598,7 @@ public class prob12 {
 			 
 			
 			if(ret == null) {
-				sopl("No way for startI = " + trial);
+				//sopl("No way for startI = " + trial);
 			} else {
 				
 				long curPathCost = (long)aStar.AstarAlgo.getCostOfOptimalPath(ret);
@@ -550,7 +628,7 @@ public class prob12 {
 		if(debugNumGoodPaths > 1) {
 			sopl("****************************");
 			sopl("****************************");
-			exit(1);
+			//exit(1);
 		}
 		sopl("Best (not right, but whatever): " + best);
 		
