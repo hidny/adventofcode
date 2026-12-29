@@ -194,7 +194,7 @@ public class prob12 {
 							}
 							
 							if(startI < endI && mundane[i][startI][endI] < minAnyDir) {
-								minAnyDir = mundane[i][startI][endI];;
+								minAnyDir = mundane[i][startI][endI];
 							}
 						}
 						
@@ -283,21 +283,9 @@ public class prob12 {
 					roomToIndex
 				);
 			
+			
+			
 			for(int baseRoomIndex=0; baseRoomIndex<recursiveRoom.length; baseRoomIndex++) {
-				solveRecursiveDir(
-						roomToIndex,
-						indexToRoom,
-						baseRoom,
-						//recursiveRoom,
-						recursiveRoom2,
-						minLeftToRight,
-						mundane, //long lowerLevelScores[][][],
-						baseRoomIndex, //int roomIndex,
-						RIGHT_ENTRANCE_INDEX,
-						LEFT_ENTRANCE_INDEX
-						
-								
-					);
 				sopl();
 				sopl("LEFT TO TOP:");
 				solveRecursiveDir(
@@ -309,8 +297,24 @@ public class prob12 {
 						minLeftToRight,
 						mundane, //long lowerLevelScores[][][],
 						baseRoomIndex, //int roomIndex,
-						RIGHT_ENTRANCE_INDEX,
+						LEFT_ENTRANCE_INDEX,
 						TOP_ENTRANCE_INDEX
+						
+								
+					);
+				sopl();
+				sopl("LEFT TO RIGHT:");
+				solveRecursiveDir(
+						roomToIndex,
+						indexToRoom,
+						baseRoom,
+						//recursiveRoom,
+						recursiveRoom2,
+						minLeftToRight,
+						mundane, //long lowerLevelScores[][][],
+						baseRoomIndex, //int roomIndex,
+						LEFT_ENTRANCE_INDEX,
+						RIGHT_ENTRANCE_INDEX
 								
 					);
 				sopl();
@@ -324,7 +328,7 @@ public class prob12 {
 						minLeftToRight,
 						mundane, //long lowerLevelScores[][][],
 						baseRoomIndex, //int roomIndex,
-						RIGHT_ENTRANCE_INDEX,
+						LEFT_ENTRANCE_INDEX,
 						BOTTOM_ENTRANCE_INDEX
 								
 					);
@@ -382,6 +386,10 @@ public class prob12 {
 			//Guess: just go left to right along 1 (no up or down?)
 			// No...
 			sopl("Done test!");
+			
+			sopl("Dimensions:");
+			sopl(recursiveRoom2[0].length + " x " + recursiveRoom2[0][0].length);
+			sopl(recursiveRoom2[1].length + " x " + recursiveRoom2[1][0].length);
 			
 			exit(1);
 			
@@ -545,6 +553,8 @@ public class prob12 {
 			
 			//sopl();
 
+			//sopl("Start dir: " + startDir);
+			//sopl("End dir: " + endDir);
 			int startI = -2;
 			int startJ = -2;
 			
@@ -581,7 +591,7 @@ public class prob12 {
 					recursiveRoom,
 					lowerLevelScores,
 					startRoomIndex,
-					trial, startJ,
+					startI, startJ,
 					(int)minAnyDir,
 					startDir,
 					endDir
@@ -607,11 +617,25 @@ public class prob12 {
 				
 				if(best == -1 || curPathCost < best) {
 					
-					sopl("Found potential solution for startI = " + trial + ": " + curPathCost);
+					//sopl("Found potential solution for startI = " + trial + ": " + curPathCost);
 					
 					best = curPathCost;
 					//TODO: Ahh! there's only one left side entrance that works!
+
+					sopl("DEBUG Best (not right, but whatever): " + best);
 					
+					if(best < 400) {
+						sopl(prob12RecRoomFourEntrances.actualStartI);
+						sopl(prob12RecRoomFourEntrances.actualStartJ);
+						
+						sopl("Start dir: " + startDir);
+						sopl("End dir: " + endDir);
+						sopl("Trial: " + trial);
+						for(int i=0; i<ret.size() - 1; i++) {
+							sopl("From: " + ret.get(i) + " to " + ret.get(i + 1) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
+						}
+						exit(1);
+					}
 					//Debug print:
 					//for(int i=0; i<ret.size() - 1; i++) {
 					//	sopl("From: " + ret.get(i) + " to " + ret.get(i + 1) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
@@ -628,7 +652,7 @@ public class prob12 {
 		if(debugNumGoodPaths > 1) {
 			sopl("****************************");
 			sopl("****************************");
-			//exit(1);
+			exit(1);
 		}
 		sopl("Best (not right, but whatever): " + best);
 		
