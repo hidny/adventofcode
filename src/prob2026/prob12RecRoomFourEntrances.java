@@ -59,18 +59,19 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 				[recursiveRoom[startRoom][0].length + 2 * MARGIN]
 				[NUM_ENTRANCES];
 		
-		/*for(int i=0; i<map2.length; i++) {
+		//TODO: look into rming this...
+		for(int i=0; i<map2.length; i++) {
 			
 			//Include the rightmost column:
 			for(int j=0; j<map2[0].length; j++) {
 			
 				for(int k=0; k<NUM_ENTRANCES; k++) {
-					//map2[i][j][k] = new prob12RecRoomFourEntrances(i, j, k);
+					map2[i][j][k] = new prob12RecRoomFourEntrances(i, j, k);
 					//System.out.println(i + ", " + j + ", " + k);
 				}
 			}
-		}*/
-		
+		}
+		//END TODO
 		
 		actualStartI = startI + MARGIN;
 		actualStartJ = startJ + MARGIN;
@@ -85,15 +86,15 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 			exit(1);
 		}
 		
-
-		prob12RecRoomFourEntrances.map2
+		//TODO: look into mem management:
+		/*prob12RecRoomFourEntrances.map2
 		[prob12RecRoomFourEntrances.actualStartI]
 		[prob12RecRoomFourEntrances.actualStartJ]
 		[startEntraceIndex] = new prob12RecRoomFourEntrances(
 				prob12RecRoomFourEntrances.actualStartI,
 				prob12RecRoomFourEntrances.actualStartJ,
 				startEntraceIndex);
-		
+		*/
 	}
 	
 	public prob12RecRoomFourEntrances(int i, int j, int k) {
@@ -162,15 +163,17 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 					}
 					int newEntrace = getIndexNewEntrance(i, i2, j, j2);
 					
-					if(map2[i2][j2][newEntrace] == null) {
-						map2[i2][j2][newEntrace] = new prob12RecRoomFourEntrances(i2, j2, newEntrace);
-					}
+					//TODO: look into mem management
+					//if(map2[i2][j2][newEntrace] == null) {
+					//	map2[i2][j2][newEntrace] = new prob12RecRoomFourEntrances(i2, j2, newEntrace);
+					//}
 					
-					if(getCostOfMove(map2[i2][j2][newEntrace]) < prob12.BIG_NUM) {
+					//if(getCostOfMove(map2[i2][j2][newEntrace]) < prob12.BIG_NUM) {
 						ret.add(map2[i2][j2][newEntrace]);
-					} else {
-						map2[i2][j2][newEntrace] = null;
-					}
+					//} else {
+					//	map2[i2][j2][newEntrace] = null;
+					//}
+					//END TODO
 				
 				}
 			}
