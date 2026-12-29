@@ -286,99 +286,34 @@ public class prob12 {
 			
 			
 			for(int baseRoomIndex=0; baseRoomIndex<recursiveRoom.length; baseRoomIndex++) {
-				sopl();
-				sopl("LEFT TO TOP:");
-				solveRecursiveDir(
-						roomToIndex,
-						indexToRoom,
-						baseRoom,
-						//recursiveRoom,
-						recursiveRoom2,
-						minLeftToRight,
-						mundane, //long lowerLevelScores[][][],
-						baseRoomIndex, //int roomIndex,
-						LEFT_ENTRANCE_INDEX,
-						TOP_ENTRANCE_INDEX
+
+				for(int startI=0; startI<4; startI++) {
+					for(int endI=0; endI<4; endI++) {
+						if(startI == endI) {
+							continue;
+						}
 						
+						sopl();
+						sopl(dir[startI] + " TO " + dir[endI]);
+						solveRecursiveDir(
+								roomToIndex,
+								indexToRoom,
+								baseRoom,
+								//recursiveRoom,
+								recursiveRoom2,
+								minLeftToRight,
+								mundane, //long lowerLevelScores[][][],
+								baseRoomIndex, //int roomIndex,
+								startI,
+								endI
 								
-					);
-				sopl();
-				sopl("LEFT TO RIGHT:");
-				solveRecursiveDir(
-						roomToIndex,
-						indexToRoom,
-						baseRoom,
-						//recursiveRoom,
-						recursiveRoom2,
-						minLeftToRight,
-						mundane, //long lowerLevelScores[][][],
-						baseRoomIndex, //int roomIndex,
-						LEFT_ENTRANCE_INDEX,
-						RIGHT_ENTRANCE_INDEX
-								
-					);
-				sopl();
-				sopl("LEFT TO BOTTOM:");
-				solveRecursiveDir(
-						roomToIndex,
-						indexToRoom,
-						baseRoom,
-						//recursiveRoom,
-						recursiveRoom2,
-						minLeftToRight,
-						mundane, //long lowerLevelScores[][][],
-						baseRoomIndex, //int roomIndex,
-						LEFT_ENTRANCE_INDEX,
-						BOTTOM_ENTRANCE_INDEX
-								
-					);
-				sopl();
-				sopl("RIGHT TO TOP:");
-				solveRecursiveDir(
-						roomToIndex,
-						indexToRoom,
-						baseRoom,
-						//recursiveRoom,
-						recursiveRoom2,
-						minLeftToRight,
-						mundane, //long lowerLevelScores[][][],
-						baseRoomIndex, //int roomIndex,
-						RIGHT_ENTRANCE_INDEX,
-						TOP_ENTRANCE_INDEX
-								
-					);
-				sopl();
-				sopl("RIGHT TO BOTTOM:");
-				solveRecursiveDir(
-						roomToIndex,
-						indexToRoom,
-						baseRoom,
-						//recursiveRoom,
-						recursiveRoom2,
-						minLeftToRight,
-						mundane, //long lowerLevelScores[][][],
-						baseRoomIndex, //int roomIndex,
-						RIGHT_ENTRANCE_INDEX,
-						BOTTOM_ENTRANCE_INDEX
-								
-					);
-				sopl();
-				sopl("TOP TO BOTTOM:");
-				solveRecursiveDir(
-						roomToIndex,
-						indexToRoom,
-						baseRoom,
-						//recursiveRoom,
-						recursiveRoom2,
-						minLeftToRight,
-						mundane, //long lowerLevelScores[][][],
-						baseRoomIndex, //int roomIndex,
-						TOP_ENTRANCE_INDEX,
-						BOTTOM_ENTRANCE_INDEX
-								
-					);
-				sopl("-----------------");
+							);
+					}
+				}
+				
 			}
+			
+			sopl("---------------------");
 			//TODO: AHA LEFt to TOP has 1 way.
 			// left to bottom has 1 way 
 			// left to right has 1 way(recursiveRoom2 has 1 or 0 ways)
