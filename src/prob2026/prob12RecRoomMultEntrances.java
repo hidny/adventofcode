@@ -13,11 +13,6 @@ public class prob12RecRoomMultEntrances implements aStar.AstarNode {
 	private int i;
 	private int j;
 	
-	//Don't assume left to right.
-	//private boolean justGoRight;
-	
-	//TODO: use this eventually
-	public static int globalStartEntraceIndex;
 	
 	public static int globalEndEntraceIndex;
 	
@@ -74,7 +69,6 @@ public class prob12RecRoomMultEntrances implements aStar.AstarNode {
 		actualStartI = startI + MARGIN;
 		actualStartJ = startJ + MARGIN;
 		
-		globalStartEntraceIndex = startEntraceIndex;
 		globalEndEntraceIndex = endEntraceIndex;
 		
 		prob12RecRoomMultEntrances.heuristicFactor = heuristicFactor;

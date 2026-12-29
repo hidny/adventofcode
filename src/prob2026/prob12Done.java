@@ -258,7 +258,7 @@ public class prob12Done {
 				sopl();
 			}
 			
-			//TODO: solve for T and adjust by 1 here...
+			//Solve for T and adjust by 1:
 			
 			long answerPlus1 = lowerLevelLengths[roomToIndex.get("T")][LEFT_ENTRANCE_INDEX][RIGHT_ENTRANCE_INDEX];
 			
@@ -400,12 +400,11 @@ public class prob12Done {
 			
 		}
 		
-		//TODO: get dirs start to end
-		//TODO: room index -> room name
 		
 		if(debugNumGoodPaths > 1) {
 			//The creator of the puzzle ensured that this does NOT happen:
 			sopl("ERROR: Number of good paths start to end for room index " + roomIndex + ": " + debugNumGoodPaths);
+			sopl("This is for room " + indexToRoom.get(roomIndex) + " from " + dir[startDir] + " to " + dir[endDir] + ": " + best);
 			sopl("****************************");
 			sopl("****************************");
 			exit(1);

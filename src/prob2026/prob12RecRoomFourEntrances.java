@@ -13,14 +13,7 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 	private int i;
 	private int j;
 	
-	//Don't assume left to right.
-	//private boolean justGoRight;
-	
-	//TODO: use this eventually
-	public static int globalStartEntraceIndex;
-	
 	public static int globalEndEntraceIndex;
-	
 	
 	public static int IndexHighLevelRoom;
 	private static char recursiveRoom[][][];
@@ -59,7 +52,6 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 				[recursiveRoom[startRoom][0].length + 2 * MARGIN]
 				[NUM_ENTRANCES];
 		
-		//TODO: look into rming this...
 		for(int i=0; i<map2.length; i++) {
 			
 			//Include the rightmost column:
@@ -71,12 +63,10 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 				}
 			}
 		}
-		//END TODO
 		
 		actualStartI = startI + MARGIN;
 		actualStartJ = startJ + MARGIN;
 		
-		globalStartEntraceIndex = startEntraceIndex;
 		globalEndEntraceIndex = endEntraceIndex;
 		
 		prob12RecRoomFourEntrances.heuristicFactor = heuristicFactor;
@@ -86,15 +76,7 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 			exit(1);
 		}
 		
-		//TODO: look into mem management:
-		/*prob12RecRoomFourEntrances.map2
-		[prob12RecRoomFourEntrances.actualStartI]
-		[prob12RecRoomFourEntrances.actualStartJ]
-		[startEntraceIndex] = new prob12RecRoomFourEntrances(
-				prob12RecRoomFourEntrances.actualStartI,
-				prob12RecRoomFourEntrances.actualStartJ,
-				startEntraceIndex);
-		*/
+		
 	}
 	
 	public prob12RecRoomFourEntrances(int i, int j, int k) {
@@ -163,17 +145,7 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 					}
 					int newEntrace = getIndexNewEntrance(i, i2, j, j2);
 					
-					//TODO: look into mem management
-					//if(map2[i2][j2][newEntrace] == null) {
-					//	map2[i2][j2][newEntrace] = new prob12RecRoomFourEntrances(i2, j2, newEntrace);
-					//}
-					
-					//if(getCostOfMove(map2[i2][j2][newEntrace]) < prob12.BIG_NUM) {
-						ret.add(map2[i2][j2][newEntrace]);
-					//} else {
-					//	map2[i2][j2][newEntrace] = null;
-					//}
-					//END TODO
+					ret.add(map2[i2][j2][newEntrace]);
 				
 				}
 			}
@@ -232,7 +204,6 @@ public class prob12RecRoomFourEntrances implements aStar.AstarNode {
 					int newEntrace = getIndexNewEntrance(i, i2, j, j2);
 					
 					
-					//private static char recursiveRoom[][][];
 					if(map2[i2][j2][newEntrace] != null && map2[i2][j2][newEntrace].equals(nextPos)) {
 						
 						char roomName = prob12RecRoomFourEntrances.recursiveRoom[prob12RecRoomFourEntrances.IndexHighLevelRoom][i - MARGIN][j - MARGIN];
