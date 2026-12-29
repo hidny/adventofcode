@@ -21,8 +21,8 @@ public class prob12Done {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			in = new Scanner(new File("in2026/prob2026in0.txt"));
-			//in = new Scanner(new File("in2026/prob2026in12.txt"));
+			//in = new Scanner(new File("in2026/prob2026in0.txt"));
+			in = new Scanner(new File("in2026/prob2026in12.txt"));
 			 
 			String line = "";
 			
@@ -139,7 +139,7 @@ public class prob12Done {
 			//boolean baseRoom[][][] = new boolean[numRooms][][];
 			//char recursiveRoom[][][] = new char[numRooms][][];
 
-			//Solve the mudane ones:
+			//Solve the mundane ones:
 			
 			long mundane[][][] = new long[numRooms][4][4];
 			
@@ -227,6 +227,8 @@ public class prob12Done {
 								continue;
 							}
 							
+							// The creator of the puzzle set it up such that there's only 1 way to go through
+							// at every level of recursion. That makes it easier!
 							newLowerLevelMundane[roomInd][startI][endI] = 
 									solveRecursiveDir(
 											roomToIndex,
@@ -273,15 +275,6 @@ public class prob12Done {
 	}
 	
 	
-	/*
-	 * 
-			HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
-			HashMap <Integer, String> indexToRoom = new  HashMap <Integer, String>();
-			boolean baseRoom[][][] = new boolean[numRooms][][];
-			char recursiveRoom[][][] = new char[numRooms][][];
-			
-	 */
-	
 
 	public static String dir[];
 	static {
@@ -299,7 +292,9 @@ public class prob12Done {
 	public static final int LEFT_ENTRANCE_INDEX = 3;
 	public static final int RIGHT_ENTRANCE_INDEX = 1;
 	
-	public static final long BIG_NUM = (long)Math.pow(10, 14);
+
+	//897762800925882
+	public static final long BIG_NUM = (long)Math.pow(2, 61);
 	
 	public static long solveRecursiveDir(
 			HashMap <String, Integer> roomToIndex,
@@ -319,15 +314,7 @@ public class prob12Done {
 			exit(1);
 		}
 
-		//int startRoomIndex = roomToIndex.get("T");
 		int startRoomIndex = roomIndex;
-
-		//HashMap <String, Integer> roomToIndex = new  HashMap <String, Integer>();
-		//boolean baseRoom[][][] = new boolean[numRooms][][];
-		//char recursiveRoom[][][] = new char[numRooms][][];
-
-		//Solve the mudane ones:
-		//long mundane[][][] = new long[numRooms][4][4];
 		
 		long best = -1;
 		
@@ -335,10 +322,6 @@ public class prob12Done {
 		
 		for(int trial=0; trial<recursiveRoom[startRoomIndex].length; trial++) {
 			
-			//sopl();
-
-			//sopl("Start dir: " + startDir);
-			//sopl("End dir: " + endDir);
 			int startI = -2;
 			int startJ = -2;
 			
@@ -398,6 +381,7 @@ public class prob12Done {
 				long curPathCost = (long)aStar.AstarAlgo.getCostOfOptimalPath(ret);
 
 				if(curPathCost < BIG_NUM) {
+					
 					debugNumGoodPaths++;
 				
 					if((best == -1 || curPathCost < best)) {
@@ -405,9 +389,7 @@ public class prob12Done {
 						//sopl("Found potential solution for startI = " + trial + ": " + curPathCost);
 						
 						best = curPathCost;
-						//TODO: Ahh! there's only one left side entrance that works!
 	
-						
 						//Debug print:
 						//for(int i=0; i<ret.size() - 1; i++) {
 						//	sopl("From: " + ret.get(i) + " to " + ret.get(i + 1) + ": " + ret.get(i).getCostOfMove(ret.get(i+1)));
@@ -422,12 +404,14 @@ public class prob12Done {
 		//TODO: room index -> room name
 		
 		if(debugNumGoodPaths > 1) {
+			//The creator of the puzzle ensured that this does NOT happen:
 			sopl("ERROR: Number of good paths start to end for room index " + roomIndex + ": " + debugNumGoodPaths);
 			sopl("****************************");
 			sopl("****************************");
 			exit(1);
 		}
 		if(best == -1) {
+			//BIG_NUM = impenetrable wall...
 			best = BIG_NUM;
 		}
 		sopl("Best for room " + indexToRoom.get(roomIndex) + " from " + dir[startDir] + " to " + dir[endDir] + ": " + best);
