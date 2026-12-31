@@ -14,7 +14,7 @@ import number.IsNumber;
 import utils.Mapping;
 import utils.Sort;
 
-public class prob9c {
+public class prob9cTooSlow {
 
 	//https://flipflop.slome.org/demo
 	
