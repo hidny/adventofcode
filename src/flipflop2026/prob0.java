@@ -21,6 +21,7 @@ public class prob0 {
 		Scanner in;
 		try {
 			in = new Scanner(new File("inflipflop2026/prob2026in0.txt"));
+			//in = new Scanner(new File("inflipflop2026/prob2026in0.txt"));
 			int numTimes = 0;
 			 
 			int count = 0;
