@@ -25,6 +25,7 @@ public class prob11b {
 	public static final int START_LOCATION = 10000;
 	public static final int SPACE_BETWEEN = 4;
 	public static final int ID_LENGTH = 2;
+	public static final int DISTANCE_BETWEEN_TREES = 10;
 	
 	public static final int MAX_AGE = 100;
 	public static final int ENERGY_MECH_START = 5;
@@ -34,8 +35,8 @@ public class prob11b {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
+			//in = new Scanner(new File("inflipflop2026/prob2026in0.txt"));
 			in = new Scanner(new File("inflipflop2026/prob2026in11.txt"));
-			//in = new Scanner(new File("inflipflop2026/prob2026in11.txt"));
 
 			String line = "";
 			
@@ -58,7 +59,16 @@ public class prob11b {
 				lines.add(line);
 				
 			}
+			
 
+			HashSet<String> stemCoord = new HashSet<String>();
+			HashMap<String, String> sproutCoordToID = new HashMap<String, String>();
+			HashMap<String, String> TreeAndIDToCoord = new HashMap<String, String>();
+			HashMap<String, Integer> CoordToTreeID = new HashMap<String, Integer>();
+
+
+			int curTreeID = 0;
+			
 			long answer = 0;
 			for(int i=0; i<lines.size(); i++) {
 				
@@ -76,180 +86,200 @@ public class prob11b {
 				
 				if(token.length > 0 && containsSpace == false) {
 					
-
-
-					boolean map[][] = new boolean[MAX_HEIGHT + 1][2*WIDTH];
-					HashSet<String> stemCoord = new HashSet<String>();
-					HashMap<String, String> sproutCoordToID = new HashMap<String, String>();
-					HashMap<String, String> IDToCoord = new HashMap<String, String>();
-
-					
+					String coordKey  = startIndexI + "," + (startIndexJ + curTreeID * SPACE_BETWEEN * DISTANCE_BETWEEN_TREES);
+					sproutCoordToID.put(coordKey, "00");
+					CoordToTreeID.put(coordKey, curTreeID);
 					
 					//SETUP ID to Coord in the input.txt file:
 					for(int j=0; j<token.length; j++) {
 						if(j % 3 == 1) {
 							
-							IDToCoord.put(token[j], i + "," + SPACE_BETWEEN * j);
+							TreeAndIDToCoord.put(curTreeID + "," +token[j], i + "," + SPACE_BETWEEN * j);
 							
 							sopl(token[j] + " -> " + i + "," + (SPACE_BETWEEN * j));
 						}
 					}
 					
 
-					//SETUP ID to Coord:
-
-					//HashSet<String> stemCoord = new HashSet<String>();
-					//HashMap<String, String> sproutCoordToID = new HashMap<String, String>();
-					
-					sproutCoordToID.put(startIndexI + "," + startIndexJ, "00");
-					
-					sopl("Test print:");
-					printIt(stemCoord, sproutCoordToID);
-					
-					int age = 0;
-					for(; age<MAX_AGE; age++) {
-						
-						if(age >= ENERGY_MECH_START) {
-							
-							int energyRequired = numEnergyRequired(stemCoord, sproutCoordToID);
-							int energyProduced = numEnergyProduced(stemCoord, sproutCoordToID);
-							
-							sopl("energyRequired: " + energyRequired);
-							sopl("energyProduced: " + energyProduced);
-							if(energyRequired > energyProduced) {
-								//DIED
-								break;
-							}
-						}
-						
-						/*
-						 * Important: What happens if 2 sprouts of the same tree grow into the same location? The resulting sprout with the highest DNA id will take priority and grow into that location (not the sprouts it came from, it's about the sprout ids that try to appear there).
-						 * 
-						 */
-						
-						Object arraySprouts[] = sproutCoordToID.keySet().toArray();
-						
-						ArrayList<String> sproutsToTurnToStem = new ArrayList<String>();
-						
-						HashMap <String, String> CoordnewSproutToID = new HashMap <String, String>();
-						
-						for(int j=0; j<arraySprouts.length; j++) {
-							
-							String key = (String)arraySprouts[j];
-							String parentID = sproutCoordToID.get(key);
-							//Try to expand
-							sopl("Expand: " + key + " -> " + parentID);
-							
-							int coordI = pint(key.split(",")[0]);
-							int coordJ = pint(key.split(",")[1]);
-							
-							
-							String coordRule = IDToCoord.get(parentID);
-							sopl("parentID: " + parentID);
-							sopl("Coord rule: " + coordRule);
-							int coordRuleI = pint(coordRule.split(",")[0]);
-							int coordRuleJ = pint(coordRule.split(",")[1]);
-							
-
-							//LEFT:
-							int newCoordI = coordI;
-							int newCoordJ = (coordJ - SPACE_BETWEEN);
-							int newCoordRuleI = coordRuleI - (newCoordI - coordI);
-							int newCoordRuleJ = coordRuleJ + newCoordJ - coordJ;
-							
-							CoordnewSproutToID = tryToAddSprout(
-									CoordnewSproutToID,
-									newCoordI,
-									newCoordJ,
-									newCoordRuleI,
-									newCoordRuleJ,
-									stemCoord,
-									sproutCoordToID,
-									IDToCoord,
-									lines
-								);
-							
-
-							//RIGHT:
-							newCoordI = coordI;
-							newCoordJ = (coordJ + SPACE_BETWEEN);
-							newCoordRuleI = coordRuleI - (newCoordI - coordI);
-							newCoordRuleJ = coordRuleJ + newCoordJ - coordJ;
-							
-							CoordnewSproutToID = tryToAddSprout(
-									CoordnewSproutToID,
-									newCoordI,
-									newCoordJ,
-									newCoordRuleI,
-									newCoordRuleJ,
-									stemCoord,
-									sproutCoordToID,
-									IDToCoord,
-									lines
-								);
-
-							//UP:
-							newCoordI = coordI + 1;
-							newCoordJ = coordJ;
-							newCoordRuleI = coordRuleI - (newCoordI - coordI);
-							newCoordRuleJ = coordRuleJ + newCoordJ - coordJ;
-							
-							CoordnewSproutToID = tryToAddSprout(
-									CoordnewSproutToID,
-									newCoordI,
-									newCoordJ,
-									newCoordRuleI,
-									newCoordRuleJ,
-									stemCoord,
-									sproutCoordToID,
-									IDToCoord,
-									lines
-									
-								);
-							
-							
-							
-							sproutsToTurnToStem.add(key);
-							
-						}
-						
-						
-						//Change sprout to stem:
-						for(int j=0; j<sproutsToTurnToStem.size(); j++) {
-							sproutCoordToID.remove(sproutsToTurnToStem.get(j));
-							stemCoord.add(sproutsToTurnToStem.get(j));
-						}
-						
-						//Add the new sprouts:
-						//CoordnewSproutToIDparent
-						Object sproutToAdd[] = CoordnewSproutToID.keySet().toArray();
-						
-						for(int j=0; j<sproutToAdd.length; j++) {
-							
-							String newCoord = (String)sproutToAdd[j];
-							String newID = CoordnewSproutToID.get(newCoord);
-							
-							if(sproutCoordToID.containsKey(newCoord)) {
-								sopl("DOH! sprout already there!");
-								exit(1);
-							}
-							sproutCoordToID.put(newCoord, newID);
-						}
-						
-						sopl("Age " + (age+1) + ":");
-						printIt(stemCoord, sproutCoordToID);
-						
-					}
-					
-					
-					int bioMassAtEnd = stemCoord.size() + sproutCoordToID.size();
-					answer += bioMassAtEnd;
+					curTreeID++;
 				}
 				
 				
 			}
-
 			
+			int numTrees = curTreeID;
+
+			//SETUP ID to Coord:
+
+			//HashSet<String> stemCoord = new HashSet<String>();
+			//HashMap<String, String> sproutCoordToID = new HashMap<String, String>();
+			
+			boolean treeDead[] = new boolean[numTrees];
+			int numDeadTrees= 0;
+			
+			sopl("Test print:");
+			printIt(stemCoord, sproutCoordToID);
+			
+			int age = 0;
+			
+			DONE_SIM:
+			for(; age<MAX_AGE; age++) {
+				
+				for(curTreeID=0; curTreeID<numTrees; curTreeID++) {
+					
+					if(treeDead[curTreeID]) {
+						continue;
+					}
+				
+					if(age >= ENERGY_MECH_START) {
+						
+						int energyRequired = numEnergyRequired(stemCoord, sproutCoordToID, CoordToTreeID, curTreeID);
+						int energyProduced = numEnergyProduced(stemCoord, sproutCoordToID, CoordToTreeID, curTreeID);
+						
+						sopl("energyRequired: " + energyRequired);
+						sopl("energyProduced: " + energyProduced);
+						if(energyRequired > energyProduced) {
+							//DIED
+							
+							//TODO: turn sprouts into stem here?
+							treeDead[curTreeID] = true;
+							numDeadTrees++;
+							if(numDeadTrees == treeDead.length) {
+								break DONE_SIM;
+								
+							}
+							continue;
+						}
+					}
+					
+					/*
+					 * Important: What happens if 2 sprouts of the same tree grow into the same location? The resulting sprout with the highest DNA id will take priority and grow into that location (not the sprouts it came from, it's about the sprout ids that try to appear there).
+					 * 
+					 */
+					
+					Object arraySprouts[] = sproutCoordToID.keySet().toArray();
+					
+					ArrayList<String> sproutsToTurnToStem = new ArrayList<String>();
+					
+					HashMap <String, String> CoordnewSproutToID = new HashMap <String, String>();
+					
+					for(int j=0; j<arraySprouts.length; j++) {
+
+						String key = (String)arraySprouts[j];
+						
+						if(CoordToTreeID.get(key) != curTreeID) {
+							continue;
+						}
+						
+						String parentID = sproutCoordToID.get(key);
+						//Try to expand
+						sopl("Expand: " + key + " -> " + parentID);
+						
+						int coordI = pint(key.split(",")[0]);
+						int coordJ = pint(key.split(",")[1]);
+						
+						
+						String coordRule = TreeAndIDToCoord.get(curTreeID + "," + parentID);
+						sopl("parentID: " + parentID);
+						sopl("Coord rule: " + coordRule);
+						int coordRuleI = pint(coordRule.split(",")[0]);
+						int coordRuleJ = pint(coordRule.split(",")[1]);
+						
+	
+						//LEFT:
+						int newCoordI = coordI;
+						int newCoordJ = (coordJ - SPACE_BETWEEN);
+						int newCoordRuleI = coordRuleI - (newCoordI - coordI);
+						int newCoordRuleJ = coordRuleJ + newCoordJ - coordJ;
+						
+						CoordnewSproutToID = tryToAddSprout(
+								CoordnewSproutToID,
+								newCoordI,
+								newCoordJ,
+								newCoordRuleI,
+								newCoordRuleJ,
+								stemCoord,
+								sproutCoordToID,
+								lines
+							);
+						
+	
+						//RIGHT:
+						newCoordI = coordI;
+						newCoordJ = (coordJ + SPACE_BETWEEN);
+						newCoordRuleI = coordRuleI - (newCoordI - coordI);
+						newCoordRuleJ = coordRuleJ + newCoordJ - coordJ;
+						
+						CoordnewSproutToID = tryToAddSprout(
+								CoordnewSproutToID,
+								newCoordI,
+								newCoordJ,
+								newCoordRuleI,
+								newCoordRuleJ,
+								stemCoord,
+								sproutCoordToID,
+								lines
+							);
+	
+						//UP:
+						newCoordI = coordI + 1;
+						newCoordJ = coordJ;
+						newCoordRuleI = coordRuleI - (newCoordI - coordI);
+						newCoordRuleJ = coordRuleJ + newCoordJ - coordJ;
+						
+						CoordnewSproutToID = tryToAddSprout(
+								CoordnewSproutToID,
+								newCoordI,
+								newCoordJ,
+								newCoordRuleI,
+								newCoordRuleJ,
+								stemCoord,
+								sproutCoordToID,
+								lines
+								
+							);
+						
+						
+						
+						sproutsToTurnToStem.add(key);
+						
+					}
+					
+					
+					//Change sprout to stem:
+					for(int j=0; j<sproutsToTurnToStem.size(); j++) {
+						sproutCoordToID.remove(sproutsToTurnToStem.get(j));
+						stemCoord.add(sproutsToTurnToStem.get(j));
+					}
+					
+					//Add the new sprouts:
+					//CoordnewSproutToIDparent
+					Object sproutToAdd[] = CoordnewSproutToID.keySet().toArray();
+					
+					for(int j=0; j<sproutToAdd.length; j++) {
+						
+						String newCoord = (String)sproutToAdd[j];
+						String newID = CoordnewSproutToID.get(newCoord);
+						
+						if(sproutCoordToID.containsKey(newCoord)) {
+							sopl("DOH! sprout already there!");
+							exit(1);
+						}
+						sproutCoordToID.put(newCoord, newID);
+						CoordToTreeID.put(newCoord, curTreeID);
+					}
+				}
+				
+				sopl("Age " + (age+1) + ":");
+				printIt(stemCoord, sproutCoordToID);
+				
+			}
+			
+			
+			int bioMassAtEnd = stemCoord.size() + sproutCoordToID.size();
+			answer = bioMassAtEnd;
+			
+			//wrong: 6584
 			sopl("Answer: " + answer);
 			
 			in.close();
@@ -268,7 +298,6 @@ public class prob11b {
 			int newCoordRuleJ,
 			HashSet<String> stemCoord,
 			HashMap<String, String> sproutCoordToID,
-			HashMap<String, String> IDToCoord,
 			ArrayList<String> lines
 		) {
 		
@@ -425,15 +454,26 @@ public class prob11b {
 		
 	}
 	
-	public static int numEnergyRequired(HashSet<String> stemCoord, HashMap<String, String> sproutCoordToID) {
-		return ENERGY_TO_LIVE_PER_SEGMENT_START * (stemCoord.size() + sproutCoordToID.size());
+	public static int numEnergyRequired(HashSet<String> stemCoord, HashMap<String, String> sproutCoordToID, HashMap<String, Integer> CoordToTreeID, int treeID) {
+		
+		Object array[] = CoordToTreeID.keySet().toArray();
+		int numSegments = 0;
+		
+		for(int i=0; i<array.length; i++) {
+			
+			if(CoordToTreeID.get((String)array[i]) == treeID) {
+				numSegments++;
+			}
+		}
+		
+		return ENERGY_TO_LIVE_PER_SEGMENT_START * numSegments;
 		
 	}
 	
 	public static int STEM_UPPER_LIMIT = 10;
 	public static int ENERGY_PER_HEIGHT = 3;
 	
-	public static int numEnergyProduced(HashSet<String> stemCoord, HashMap<String, String> sproutCoordToID) {
+	public static int numEnergyProduced(HashSet<String> stemCoord, HashMap<String, String> sproutCoordToID, HashMap<String, Integer> CoordToTreeID, int treeID) {
 		int ret = 0;
 		
 		Iterator<String> stems = stemCoord.iterator();
@@ -442,6 +482,10 @@ public class prob11b {
 		
 		while(stems.hasNext()) {
 			String stem = stems.next();
+			
+			if(CoordToTreeID.get(stem) != treeID) {
+				continue;
+			}
 			
 			int height = pint(stem.split(",")[0]);
 			int j = pint(stem.split(",")[1]);
