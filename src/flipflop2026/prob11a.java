@@ -34,7 +34,7 @@ public class prob11a {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			in = new Scanner(new File("inflipflop2026/prob2026in0.txt"));
+			in = new Scanner(new File("inflipflop2026/prob2026in11.txt"));
 			//in = new Scanner(new File("inflipflop2026/prob2026in11.txt"));
 
 			String line = "";
@@ -106,8 +106,8 @@ public class prob11a {
 					sopl("Test print:");
 					printIt(stemCoord, sproutCoordToID);
 					
-					
-					for(int age = 0; age<MAX_AGE; age++) {
+					int age = 0;
+					for(; age<MAX_AGE; age++) {
 						
 						if(age >= ENERGY_MECH_START) {
 							
@@ -131,7 +131,6 @@ public class prob11a {
 						
 						ArrayList<String> sproutsToTurnToStem = new ArrayList<String>();
 						
-						HashMap <String, String> CoordnewSproutToIDparent = new HashMap <String, String>();
 						HashMap <String, String> CoordnewSproutToID = new HashMap <String, String>();
 						
 						for(int j=0; j<arraySprouts.length; j++) {
@@ -158,8 +157,7 @@ public class prob11a {
 							int newCoordRuleI = coordRuleI - (newCoordI - coordI);
 							int newCoordRuleJ = coordRuleJ + newCoordJ - coordJ;
 							
-							CoordnewSproutToIDparent = tryToAddSprout(
-									CoordnewSproutToIDparent,
+							CoordnewSproutToID = tryToAddSprout(
 									CoordnewSproutToID,
 									newCoordI,
 									newCoordJ,
@@ -168,8 +166,7 @@ public class prob11a {
 									stemCoord,
 									sproutCoordToID,
 									IDToCoord,
-									lines,
-									parentID
+									lines
 								);
 							
 
@@ -179,8 +176,7 @@ public class prob11a {
 							newCoordRuleI = coordRuleI - (newCoordI - coordI);
 							newCoordRuleJ = coordRuleJ + newCoordJ - coordJ;
 							
-							CoordnewSproutToIDparent = tryToAddSprout(
-									CoordnewSproutToIDparent,
+							CoordnewSproutToID = tryToAddSprout(
 									CoordnewSproutToID,
 									newCoordI,
 									newCoordJ,
@@ -189,8 +185,7 @@ public class prob11a {
 									stemCoord,
 									sproutCoordToID,
 									IDToCoord,
-									lines,
-									parentID
+									lines
 								);
 
 							//UP:
@@ -199,8 +194,7 @@ public class prob11a {
 							newCoordRuleI = coordRuleI - (newCoordI - coordI);
 							newCoordRuleJ = coordRuleJ + newCoordJ - coordJ;
 							
-							CoordnewSproutToIDparent = tryToAddSprout(
-									CoordnewSproutToIDparent,
+							CoordnewSproutToID = tryToAddSprout(
 									CoordnewSproutToID,
 									newCoordI,
 									newCoordJ,
@@ -209,8 +203,7 @@ public class prob11a {
 									stemCoord,
 									sproutCoordToID,
 									IDToCoord,
-									lines,
-									parentID
+									lines
 									
 								);
 							
@@ -248,6 +241,7 @@ public class prob11a {
 						
 					}
 					
+					
 					int bioMassAtEnd = stemCoord.size() + sproutCoordToID.size();
 					answer += bioMassAtEnd;
 				}
@@ -267,7 +261,6 @@ public class prob11a {
 	}
 	
 	public static HashMap <String, String> tryToAddSprout(
-			HashMap <String, String> coordNewSproutToIDparent,
 			HashMap <String, String> coordNewSproutToID,
 			int newCoordI,
 			int newCoordJ,
@@ -276,8 +269,7 @@ public class prob11a {
 			HashSet<String> stemCoord,
 			HashMap<String, String> sproutCoordToID,
 			HashMap<String, String> IDToCoord,
-			ArrayList<String> lines,
-			String parentID
+			ArrayList<String> lines
 		) {
 		
 
@@ -286,7 +278,7 @@ public class prob11a {
 		
 		if(newID.equals("XX")) {
 			//Do nothing:
-			return coordNewSproutToIDparent;
+			return coordNewSproutToID;
 		}
 		
 		String newCoord = newCoordI + "," + newCoordJ;
@@ -294,19 +286,17 @@ public class prob11a {
 		if(hasSegment(stemCoord, sproutCoordToID, newCoord)) {
 
 			//Do nothing because segment is already there
-			return coordNewSproutToIDparent;
+			return coordNewSproutToID;
 		}
 		
-		if(coordNewSproutToIDparent.containsKey(newCoord)) {
+		if(coordNewSproutToID.containsKey(newCoord)) {
 			
-			int oldIDNum = pint(coordNewSproutToIDparent.get(newCoord));
-			int newIDNum = pint(parentID);
+			int oldIDNum = pint(coordNewSproutToID.get(newCoord));
+			int newIDNum = pint(newID);
 			
 			if(newIDNum > oldIDNum) {
 				
-				coordNewSproutToIDparent.remove(newCoord);
-
-				coordNewSproutToIDparent.put(newCoord, parentID);
+				coordNewSproutToID.remove(newCoord);
 				coordNewSproutToID.put(newCoord, newID);
 				
 			} else {
@@ -314,11 +304,10 @@ public class prob11a {
 			}
 			
 		} else {
-			coordNewSproutToIDparent.put(newCoord, parentID);
 			coordNewSproutToID.put(newCoord, newID);
 		}
 		
-		return coordNewSproutToIDparent;
+		return coordNewSproutToID;
 	}
 	
 	public static boolean hasSegment(HashSet<String> stemCoord, HashMap<String, String> sproutCoordToID, String coord) {
