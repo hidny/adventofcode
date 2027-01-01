@@ -49,7 +49,7 @@ UPDATE: I think I fixed it! (See: "sopl("EDGE CASE FIX!");")
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			in = new Scanner(new File("inflipflop2026/prob2026in0.txt"));
+			in = new Scanner(new File("inflipflop2026/prob2026in9.txt"));
 			//in = new Scanner(new File("inflipflop2026/prob2026in0.txt"));
 			int numTimes = 0;
 			 
