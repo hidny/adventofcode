@@ -50,6 +50,8 @@ UPDATE: I think I fixed it! (See: "sopl("EDGE CASE FIX!");")
 		Scanner in;
 		try {
 			in = new Scanner(new File("inflipflop2026/prob2026in9.txt"));
+			//in = new Scanner(new File("inflipflop2026/edgeCasep9.txt"));
+			//edgeCasep9.txt
 			//in = new Scanner(new File("inflipflop2026/prob2026in0.txt"));
 			int numTimes = 0;
 			 

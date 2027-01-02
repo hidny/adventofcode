@@ -21,7 +21,6 @@ public class prob7c {
 		Scanner in;
 		try {
 			
-			
 			in = new Scanner(new File("inflipflop2026/prob2026in7.txt"));
 			int numTimes = 0;
 			 
