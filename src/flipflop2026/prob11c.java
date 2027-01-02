@@ -125,54 +125,109 @@ public class prob11c {
 			sopl("Test print:");
 			printIt(stemCoord, sproutCoordToID);
 			
-			int age = 0;
 			
-			for(int gen=0; gen<1; gen++) {
+			for(int gen=0; gen<3; gen++) {
 				
 				
 				if(gen > 0) {
-					//TODO
+					
+					//Create next GEN:
 					stemCoord = new HashSet<String>();
 					
-					//HashMap<String, String> sproutCoordToID = new HashMap<String, String>();
-					//HashMap<String, Integer> CoordToTreeID = new HashMap<String, Integer>();
 					
 					HashMap<String, String> nextGenSproutCoordToID = new HashMap<String, String>();
-					HashMap<String, Integer> nextGenCoordToTreeID = new HashMap<String, Integer>();
 					
-					//ROOT_ID
-					//String startID = "00";
+					HashMap<String, Integer> nextCoordToOrderID = new HashMap<String, Integer>();
+					HashMap<Integer, Integer> nextOrderIDToTreeID = new HashMap<Integer, Integer>();
+
+					numTrees = 0;
 					
 					Object prevGenSproutCoord[] = sproutCoordToID.keySet().toArray();
 					
+					ArrayList<Integer> startLocations = new ArrayList<Integer>();
+					
+					//Get the x start location:
 					for(int i=0; i<prevGenSproutCoord.length; i++) {
 						
 						String nextCoord = (String)prevGenSproutCoord[i];
 						
-						int coordI = pint(nextCoord.split(",")[0]);
-						int coordJ = pint(nextCoord.split(",")[0]);
+						int coordJ = pint(nextCoord.split(",")[1]);
 						
-						boolean foundHigherSprout = false;
-						for(int i2=coordI + 1; i2<=MAX_HEIGHT; i2++) {
+						String coordToUse = startIndexI + "," + coordJ;
+						
+						//1 tree per x location:
+						if(nextGenSproutCoordToID.containsKey(coordToUse) == false) {
+							numTrees++;
 							
-							if(nextGenSproutCoordToID.containsKey(i2 + "," + coordJ)) {
+							//startIndexI = 1
+							nextGenSproutCoordToID.put(startIndexI + "," + coordJ, ROOT_ID);
+							
+							startLocations.add(coordJ);
+							
+						}
+					}
+					//END Get the x start location
+					
+					//SORT the array from left to right, so we grow the trees from left to right
+					int arrayToSort[] = new int[startLocations.size()];
+					for(int i=0; i<arrayToSort.length; i++) {
+						arrayToSort[i] = startLocations.get(i);
+					}
+					
+					arrayToSort = utils.Sort.sort(arrayToSort);
+					//END SORT
+					
+					//SETUP new CoordToOrderID and new OrderIDToTreeID
+					for(int i=0; i<arrayToSort.length; i++) {
+						
+						sopl("arrayToSort[i]: " + arrayToSort[i]);
+						String nextCoord = startIndexI + "," + arrayToSort[i];
+						
+						if(nextGenSproutCoordToID.containsKey(nextCoord) == false) {
+							sopl("Doh! There should be a new sprout here. (From previous step)");
+							exit(1);
+						}
+						nextCoordToOrderID.put(nextCoord, i);
+						
+						//Find highest TREE ID for current j (or x) location:
+						for(int i2=MAX_HEIGHT; true; i2--) {
+							
+							String coordKeyAbove = i2 + "," + arrayToSort[i];
+							if(sproutCoordToID.containsKey(coordKeyAbove)) {
+								
+								int oldOlderID = CoordToOrderID.get(coordKeyAbove);
+								int treeID = OrderIDToTreeID.get(oldOlderID);
+								
 								//Found one above
-								foundHigherSprout = true;
+								nextOrderIDToTreeID.put(i, treeID);
+								
+								break;
+							}
+							
+							if(i2 == 0) {
+								sopl("DOH! Didn't find sprout");
+								exit(1);
 							}
 						}
-						
-						if(foundHigherSprout == false) {
-							
-						}
-						
-						
+						//END Find highest TREE ID
 					}
+					//END SETUP new CoordToOrderID and new OrderIDToTreeID
+					
+					
+					//REFRESH:
+					sproutCoordToID = nextGenSproutCoordToID;
+							
+					CoordToOrderID = nextCoordToOrderID;
+					OrderIDToTreeID = nextOrderIDToTreeID;
+					//ENDS REFRESH
 				}
 				
 
 
 				boolean treeDead[] = new boolean[CoordToOrderID.size()];
 				int numDeadTrees= 0;
+
+				int age = 0;
 				
 				DONE_SIM:
 				for(; age<MAX_AGE; age++) {
@@ -321,11 +376,9 @@ public class prob11c {
 							if(energyRequired > energyProduced) {
 								//DIED
 								
-								//TODO: turn sprouts into stem here?
 								treeDead[curTreeOrderID] = true;
 								numDeadTrees++;
 								if(numDeadTrees == treeDead.length) {
-									//exit(1);
 									break DONE_SIM;
 									
 								}
@@ -346,10 +399,6 @@ public class prob11c {
 			int bioMassAtEnd = stemCoord.size() + sproutCoordToID.size();
 			answer = bioMassAtEnd;
 			
-			//wrong: 6584
-			//Also wrong: 6673
-			//Maybe 6552 Yes!
-			//Key: check if any of the trees are dead at the begining of the year, and then let them grow.
 			sopl("Answer: " + answer);
 			
 			in.close();
