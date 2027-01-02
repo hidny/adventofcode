@@ -35,8 +35,8 @@ public class prob11b {
 	public static void main(String[] args) {
 		Scanner in;
 		try {
-			//in = new Scanner(new File("inflipflop2026/prob2026in0.txt"));
-			in = new Scanner(new File("inflipflop2026/prob2026in11.txt"));
+			in = new Scanner(new File("inflipflop2026/prob2026in0.txt"));
+			//in = new Scanner(new File("inflipflop2026/prob2026in11.txt"));
 
 			String line = "";
 			
@@ -131,27 +131,6 @@ public class prob11b {
 						continue;
 					}
 				
-					if(age >= ENERGY_MECH_START) {
-						
-						int energyRequired = numEnergyRequired(stemCoord, sproutCoordToID, CoordToTreeID, curTreeID);
-						int energyProduced = numEnergyProduced(stemCoord, sproutCoordToID, CoordToTreeID, curTreeID);
-						
-						sopl("energyRequired: " + energyRequired);
-						sopl("energyProduced: " + energyProduced);
-						if(energyRequired > energyProduced) {
-							//DIED
-							
-							//TODO: turn sprouts into stem here?
-							treeDead[curTreeID] = true;
-							numDeadTrees++;
-							if(numDeadTrees == treeDead.length) {
-								break DONE_SIM;
-								
-							}
-							continue;
-						}
-					}
-					
 					/*
 					 * Important: What happens if 2 sprouts of the same tree grow into the same location? The resulting sprout with the highest DNA id will take priority and grow into that location (not the sprouts it came from, it's about the sprout ids that try to appear there).
 					 * 
@@ -270,6 +249,40 @@ public class prob11b {
 					}
 				}
 				
+				
+				//AHA: check if trees dead at the end of the year!
+				//The test input didn't test against this. Oh well!
+				for(curTreeID=0; curTreeID<numTrees; curTreeID++) {
+					
+					if(treeDead[curTreeID]) {
+						continue;
+					}
+					
+					if(age >= ENERGY_MECH_START - 1) {
+						
+						int energyRequired = numEnergyRequired(stemCoord, sproutCoordToID, CoordToTreeID, curTreeID);
+						int energyProduced = numEnergyProduced(stemCoord, sproutCoordToID, CoordToTreeID, curTreeID);
+						
+						sopl("energyRequired: " + energyRequired);
+						sopl("energyProduced: " + energyProduced);
+						if(energyRequired > energyProduced) {
+							//DIED
+							
+							//TODO: turn sprouts into stem here?
+							treeDead[curTreeID] = true;
+							numDeadTrees++;
+							if(numDeadTrees == treeDead.length) {
+								//exit(1);
+								break DONE_SIM;
+								
+							}
+							continue;
+						}
+					}
+					
+					
+				}
+				
 				sopl("Age " + (age+1) + ":");
 				printIt(stemCoord, sproutCoordToID);
 				
@@ -280,6 +293,9 @@ public class prob11b {
 			answer = bioMassAtEnd;
 			
 			//wrong: 6584
+			//Also wrong: 6673
+			//Maybe 6552 Yes!
+			//Key: check if any of the trees are dead at the begining of the year, and then let them grow.
 			sopl("Answer: " + answer);
 			
 			in.close();
@@ -469,6 +485,8 @@ public class prob11b {
 		return ENERGY_TO_LIVE_PER_SEGMENT_START * numSegments;
 		
 	}
+	//Dead trees lose sprot?
+	// Not 1 tree at a time?
 	
 	public static int STEM_UPPER_LIMIT = 10;
 	public static int ENERGY_PER_HEIGHT = 3;
@@ -507,16 +525,7 @@ public class prob11b {
 		return ret;
 	}
 	
-	public static int tmp[] = new int[2];
 	
-	
-	public static int[] getCoordCharMap(int x, int y) {
-		tmp[0] = 4*(START_LOCATION - x);
-		tmp[1] = y;
-		return tmp;
-		
-	}
-
 	public static void sop(Object a) {
 		System.out.print(a.toString());
 	}
